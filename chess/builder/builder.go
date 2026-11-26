@@ -2,8 +2,8 @@ package builder
 
 import (
 	"fmt"
-	chessboard "github.com/tanzor-disco/GOndon/chess/board"
-	"github.com/tanzor-disco/GOndon/uci/parser"
+	chessboard "github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/uci/parser"
 	"slices"
 	"strings"
 	"unicode"

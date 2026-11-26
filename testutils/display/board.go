@@ -2,7 +2,7 @@ package display
 
 import (
 	"fmt"
-	"github.com/tanzor-disco/GOndon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/board"
 	"strings"
 )
 

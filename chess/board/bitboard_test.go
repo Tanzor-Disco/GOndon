@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/tanzor-disco/GOndon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/board"
 )
 
 func TestBitBoardSetAndQuery(t *testing.T) {

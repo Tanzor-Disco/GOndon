@@ -2,7 +2,7 @@ package diagonal
 
 import (
 	"fmt"
-	"github.com/tanzor-disco/GOndon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/board"
 )
 
 func GetUpperLeftDiagonal(occupied board.BitBoard, square board.Square) (board.BitBoard, error) {

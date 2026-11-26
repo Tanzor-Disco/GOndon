@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/tanzor-disco/GOndon/app"
+	"github.com/tanzor-disco/gondon/app"
 	"log"
 )
 

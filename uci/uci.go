@@ -3,8 +3,8 @@ package uci
 import (
 	"fmt"
 
-	"github.com/tanzor-disco/GOndon/uci/parser"
-	"github.com/tanzor-disco/GOndon/uci/writer"
+	"github.com/tanzor-disco/gondon/uci/parser"
+	"github.com/tanzor-disco/gondon/uci/writer"
 )
 
 type UCIHandler struct {

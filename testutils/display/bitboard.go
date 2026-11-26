@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/tanzor-disco/GOndon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/board"
 )
 
 func DisplayBitBoard(bitboard board.BitBoard) (string, error) {

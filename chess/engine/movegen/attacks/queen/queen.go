@@ -3,9 +3,9 @@ package queen
 import (
 	"fmt"
 
-	"github.com/tanzor-disco/GOndon/chess/board"
-	"github.com/tanzor-disco/GOndon/chess/engine/movegen/attacks/squares/diagonal"
-	"github.com/tanzor-disco/GOndon/chess/engine/movegen/attacks/squares/linear"
+	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/squares/diagonal"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/squares/linear"
 )
 
 func GenerateAttacksForQueenFromSquare(occupied board.BitBoard, square board.Square) (board.BitBoard, error) {

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/tanzor-disco/GOndon/chess/board"
-	"github.com/tanzor-disco/GOndon/chess/engine/movegen/attacks/pawn"
-	"github.com/tanzor-disco/GOndon/testutils/display"
+	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/pawn"
+	"github.com/tanzor-disco/gondon/testutils/display"
 )
 
 func main() {

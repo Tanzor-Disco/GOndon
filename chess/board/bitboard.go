@@ -2,6 +2,7 @@ package board
 
 import (
 	"fmt"
+	"math/bits"
 )
 
 // BitBoard uses a 64-bit unsigned integer to symbolize a chess board
@@ -40,4 +41,15 @@ func (b *BitBoard) Remove(square Square) (BitBoard, error) {
 		return BitBoard(0), fmt.Errorf("Remove: the square isn't taken")
 	}
 	return *b &^ pattern, nil
+}
+
+func (b BitBoard) GetOccupiedSquares() []Square {
+	// the value receiver is a copy, so clearing bits in b leaves the original bitboard unchanged
+	var squares []Square
+	for b != 0 {
+		firstOccupiedIdx := bits.TrailingZeros64(uint64(b))
+		squares = append(squares, Square(firstOccupiedIdx))
+		b &^= 1 << firstOccupiedIdx
+	}
+	return squares
 }

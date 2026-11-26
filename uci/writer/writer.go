@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tanzor-disco/GOndon/uci/output"
+	"github.com/tanzor-disco/gondon/uci/output"
 )
 
 type UCIWriter struct {

@@ -3,8 +3,8 @@ package bishop
 import (
 	"fmt"
 
-	"github.com/tanzor-disco/GOndon/chess/board"
-	"github.com/tanzor-disco/GOndon/chess/engine/movegen/attacks/squares/diagonal"
+	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/squares/diagonal"
 )
 
 func GenerateAttacksForBishopFromSquare(occupied board.BitBoard, square board.Square) (board.BitBoard, error) {

@@ -2,7 +2,7 @@ package linear
 
 import (
 	"fmt"
-	"github.com/tanzor-disco/GOndon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/board"
 )
 
 func GetAttacksLeft(occupied board.BitBoard, rank, file int) (board.BitBoard, error) {

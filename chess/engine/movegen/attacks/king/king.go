@@ -3,8 +3,8 @@ package king
 import (
 	"fmt"
 
-	"github.com/tanzor-disco/GOndon/chess/board"
-	"github.com/tanzor-disco/GOndon/utils/models/candidatesquare"
+	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/utils/models/candidatesquare"
 )
 
 func getAttacksFromSquare(square board.Square) (board.BitBoard, error) {
