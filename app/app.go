@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/tanzor-disco/gondon/chess/builder"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen"
 	"github.com/tanzor-disco/gondon/uci"
 	"github.com/tanzor-disco/gondon/uci/output"
 	"github.com/tanzor-disco/gondon/uci/parser"
@@ -9,24 +10,40 @@ import (
 	"fmt"
 )
 
-func handleCommand(command parser.Command) (output.Output, error) {
+type App struct {
+	position      *builder.Position
+	MoveGenerator movegen.MoveGenerator
+}
+
+func NewApp() (App, error) {
+	moveGenerator, err := movegen.NewMoveGenerator()
+	if err != nil {
+		return App{}, fmt.Errorf("NewApp: %w", err)
+	}
+	return App{
+		MoveGenerator: moveGenerator,
+	}, nil
+}
+
+func (a *App) handleCommand(command parser.Command) (output.Output, error) {
 	switch cmd := command.(type) {
 	case parser.UCICommand:
 		return output.UCIOutput{}, nil
 	case parser.IsReadyCommand:
 		return output.ReadyOutput{}, nil
 	case parser.PositionCommand:
-		_, err := builder.BuildPosition(cmd.Position)
+		var err error
+		position, err := builder.BuildPosition(cmd.Position)
 		if err != nil {
 			return nil, fmt.Errorf("handleCommand: %w", err)
 		}
-
+		a.position = &position
 	}
 
-	return nil, fmt.Errorf("handleCommand: fell out of switch")
+	return nil, fmt.Errorf("handleCommand: invalid command encountered: %v", command)
 }
 
-func Run() error {
+func (a *App) Run() error {
 	UCIHandler := uci.NewUCIHandler()
 
 	for {
@@ -35,7 +52,7 @@ func Run() error {
 			return fmt.Errorf("Run: %w", err)
 		}
 
-		output, err := handleCommand(command)
+		output, err := a.handleCommand(command)
 		if err != nil {
 			return fmt.Errorf("handleCommand: %w", err)
 		}

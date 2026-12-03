@@ -21,6 +21,9 @@ func (b *BitBoard) SetPiece(square Square) error {
 
 func (b *BitBoard) HasPieceAtSquare(square Square) bool {
 	// square is an uint8; its value corresponds to the bit shift
+	if !IsValidSquare(square) {
+		return false
+	}
 	pattern := BitBoard(1) << square
 	return *b&pattern != 0
 }

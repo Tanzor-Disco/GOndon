@@ -1,0 +1,105 @@
+package king
+
+import (
+	"fmt"
+
+	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/chess/builder"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/utils"
+)
+
+const (
+	whiteKingsideKingPath   board.BitBoard = 0b111 << board.E1
+	whiteKingsideEmptyPath  board.BitBoard = 0b11 << board.F1
+	whiteQueensideKingPath  board.BitBoard = 0b111 << board.C1
+	whiteQueensideEmptyPath board.BitBoard = 0b111 << board.B1
+
+	blackKingsideKingPath   board.BitBoard = 0b111 << board.E8
+	blackKingsideEmptyPath  board.BitBoard = 0b11 << board.F8
+	blackQueensideKingPath  board.BitBoard = 0b111 << board.C8
+	blackQueensideEmptyPath board.BitBoard = 0b111 << board.B8
+
+	whiteKingsideCastleSquare  board.Square = board.G1
+	whiteQueensideCastleSquare board.Square = board.C1
+	blackKingsideCastleSquare  board.Square = board.G8
+	blackQueensideCastleSquare board.Square = board.C8
+)
+
+func checkWhiteKingside(occupied, enemyAttacks board.BitBoard) bool {
+	if enemyAttacks&whiteKingsideKingPath != 0 ||
+		occupied&whiteKingsideEmptyPath != 0 {
+		return false
+	}
+	return true
+}
+
+func checkWhiteQueenside(occupied, enemyAttacks board.BitBoard) bool {
+	if enemyAttacks&whiteQueensideKingPath != 0 ||
+		occupied&whiteQueensideEmptyPath != 0 {
+		return false
+	}
+	return true
+}
+
+func checkBlackKingside(occupied, enemyAttacks board.BitBoard) bool {
+	if enemyAttacks&blackKingsideKingPath != 0 ||
+		occupied&blackKingsideEmptyPath != 0 {
+		return false
+	}
+	return true
+}
+
+func checkBlackQueenside(occupied, enemyAttacks board.BitBoard) bool {
+	if enemyAttacks&blackQueensideKingPath != 0 ||
+		occupied&blackQueensideEmptyPath != 0 {
+		return false
+	}
+	return true
+}
+
+func processCastling(
+	legal board.BitBoard,
+	occupied, enemyAttacks board.BitBoard,
+	position *builder.Position) (board.BitBoard, error) {
+	color, castling := position.ActiveColor, position.Castling
+
+	if color == board.White && castling.WhiteKingside && checkWhiteKingside(occupied, enemyAttacks) {
+		if err := legal.SetPiece(whiteKingsideCastleSquare); err != nil {
+			return 0, fmt.Errorf("processCastling: %w", err)
+		}
+	}
+
+	if color == board.White && castling.WhiteQueenside && checkWhiteQueenside(occupied, enemyAttacks) {
+		if err := legal.SetPiece(whiteQueensideCastleSquare); err != nil {
+			return 0, fmt.Errorf("processCastling: %w", err)
+		}
+	}
+
+	if color == board.Black && castling.BlackKingside && checkBlackKingside(occupied, enemyAttacks) {
+		if err := legal.SetPiece(blackKingsideCastleSquare); err != nil {
+			return 0, fmt.Errorf("processCastling: %w", err)
+		}
+	}
+
+	if color == board.Black && castling.BlackQueenside && checkBlackQueenside(occupied, enemyAttacks) {
+		if err := legal.SetPiece(blackQueensideCastleSquare); err != nil {
+			return 0, fmt.Errorf("processCastling: %w", err)
+		}
+	}
+	return legal, nil
+}
+
+func GetPseudoLegalMovesFromKingCandidate(
+	candidate attacks.AttackCandidate,
+	legal, occupied, enemyAttacks board.BitBoard,
+	position *builder.Position) ([]board.Move, error) {
+
+	legal, err := processCastling(legal, occupied, enemyAttacks, position)
+	if err != nil {
+		return []board.Move{}, fmt.Errorf("GetPseudoLegalMovesFromKingCandidate: %w", err)
+	}
+
+	moves, err := utils.GetPseudoLegalMovesFromSquareAndBitboard(candidate.From, legal)
+	return moves, nil
+}
