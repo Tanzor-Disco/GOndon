@@ -4,9 +4,9 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/chess/builder"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/utils"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
 const (
@@ -59,47 +59,47 @@ func checkBlackQueenside(occupied, enemyAttacks board.BitBoard) bool {
 }
 
 func processCastling(
-	legal board.BitBoard,
+	pseudo board.BitBoard,
 	occupied, enemyAttacks board.BitBoard,
-	position *builder.Position) (board.BitBoard, error) {
+	position *positionmodel.Position) (board.BitBoard, error) {
 	color, castling := position.ActiveColor, position.Castling
 
 	if color == board.White && castling.WhiteKingside && checkWhiteKingside(occupied, enemyAttacks) {
-		if err := legal.SetPiece(whiteKingsideCastleSquare); err != nil {
+		if err := pseudo.SetPiece(whiteKingsideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
 
 	if color == board.White && castling.WhiteQueenside && checkWhiteQueenside(occupied, enemyAttacks) {
-		if err := legal.SetPiece(whiteQueensideCastleSquare); err != nil {
+		if err := pseudo.SetPiece(whiteQueensideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
 
 	if color == board.Black && castling.BlackKingside && checkBlackKingside(occupied, enemyAttacks) {
-		if err := legal.SetPiece(blackKingsideCastleSquare); err != nil {
+		if err := pseudo.SetPiece(blackKingsideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
 
 	if color == board.Black && castling.BlackQueenside && checkBlackQueenside(occupied, enemyAttacks) {
-		if err := legal.SetPiece(blackQueensideCastleSquare); err != nil {
+		if err := pseudo.SetPiece(blackQueensideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
-	return legal, nil
+	return pseudo, nil
 }
 
 func GetPseudoLegalMovesFromKingCandidate(
 	candidate attacks.AttackCandidate,
-	legal, occupied, enemyAttacks board.BitBoard,
-	position *builder.Position) ([]board.Move, error) {
+	pseudo, occupied, enemyAttacks board.BitBoard,
+	position *positionmodel.Position) ([]board.Move, error) {
 
-	legal, err := processCastling(legal, occupied, enemyAttacks, position)
+	pseudo, err := processCastling(pseudo, occupied, enemyAttacks, position)
 	if err != nil {
 		return []board.Move{}, fmt.Errorf("GetPseudoLegalMovesFromKingCandidate: %w", err)
 	}
 
-	moves, err := utils.GetPseudoLegalMovesFromSquareAndBitboard(candidate.From, legal)
+	moves, err := utils.GetPseudoLegalMovesFromSquareAndBitboard(candidate.From, pseudo)
 	return moves, nil
 }

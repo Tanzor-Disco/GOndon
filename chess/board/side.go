@@ -12,6 +12,16 @@ const (
 	NoColor
 )
 
+func GetReversedColor(color SideColor) (SideColor, error) {
+	if color == NoColor {
+		return NoColor, fmt.Errorf("getReversedColor: received no color")
+	}
+	if color == White {
+		return Black, nil
+	}
+	return White, nil
+}
+
 func IsValidColor(color SideColor) bool {
 	return color < NoColor
 }

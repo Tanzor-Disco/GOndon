@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/chess/builder"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
 const (
@@ -15,15 +15,15 @@ const (
 	blackPromotionZone board.BitBoard = 255
 )
 
-func filterPawnCaptures(enemies board.BitBoard, legal board.BitBoard, enPassant *board.Square) (board.BitBoard, error) {
+func filterPawnCaptures(enemies board.BitBoard, pseudo board.BitBoard, enPassant *board.Square) (board.BitBoard, error) {
 	if enPassant != nil {
 		if err := enemies.SetPiece(*enPassant); err != nil {
 			return 0, fmt.Errorf("processEnPassant: %w", err)
 		}
 	}
 
-	legal &= enemies
-	return legal, nil
+	pseudo &= enemies
+	return pseudo, nil
 }
 
 func isOnPawnStartRank(candidateSquare board.Square, color board.SideColor) bool {
@@ -38,7 +38,7 @@ func isOnPawnStartRank(candidateSquare board.Square, color board.SideColor) bool
 
 func processForwardMoves(
 	occupied board.BitBoard,
-	legal board.BitBoard,
+	pseudo board.BitBoard,
 	candidateSquare board.Square,
 	color board.SideColor) (board.BitBoard, error) {
 
@@ -58,18 +58,18 @@ func processForwardMoves(
 	if !board.IsValidSquare(firstForwardMove) || occupied.HasPieceAtSquare(firstForwardMove) {
 		return 0, nil
 	}
-	if err := legal.SetPiece(firstForwardMove); err != nil {
+	if err := pseudo.SetPiece(firstForwardMove); err != nil {
 		return 0, fmt.Errorf("processForwardMoves: %w", err)
 	}
 
 	if board.IsValidSquare(secondForwardMove) &&
 		!occupied.HasPieceAtSquare(secondForwardMove) &&
 		isOnPawnStartRank(candidateSquare, color) {
-		if err := legal.SetPiece(secondForwardMove); err != nil {
+		if err := pseudo.SetPiece(secondForwardMove); err != nil {
 			return 0, fmt.Errorf("processForwardMoves: %w", err)
 		}
 	}
-	return legal, nil
+	return pseudo, nil
 }
 
 func hasPromotion(square board.Square) bool {
@@ -107,7 +107,7 @@ func getMovesFromSquareAndBitboardWithPromotion(from board.Square, legal board.B
 func GetPseudoLegalMovesFromPawnCandidate(
 	candidate attacks.AttackCandidate,
 	legal, enemies, occupied board.BitBoard,
-	position *builder.Position) ([]board.Move, error) {
+	position *positionmodel.Position) ([]board.Move, error) {
 
 	if candidate.Piece != board.Pawn {
 		return []board.Move{}, fmt.Errorf("GetPseudoLegalMovesFromPawnCandidate: invalid piece passed: expected pawn, got: %v", candidate.Piece)

@@ -4,19 +4,11 @@ import (
 	"fmt"
 	chessboard "github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/uci/parser"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 	"slices"
 	"strings"
 	"unicode"
 )
-
-type Position struct {
-	Board          chessboard.Board
-	ActiveColor    chessboard.SideColor
-	Castling       parser.CastlingRights
-	EnPassant      *chessboard.Square
-	HalfmoveClock  uint8
-	FullmoveNumber uint16
-}
 
 func buildElement(el rune, board *chessboard.Board, pieceIdx *chessboard.Square) error {
 	if el >= '1' && el <= '8' {
@@ -65,13 +57,13 @@ func buildPieces(placement string, moves []chessboard.Move, board *chessboard.Bo
 	return nil
 }
 
-func BuildPosition(position parser.Position) (Position, error) {
+func BuildPosition(position parser.Position) (positionmodel.Position, error) {
 	var board chessboard.Board
 	if err := buildPieces(position.FEN.PiecePlacement, position.Moves, &board); err != nil {
-		return Position{}, fmt.Errorf("BuildPosition: %w", err)
+		return positionmodel.Position{}, fmt.Errorf("BuildPosition: %w", err)
 	}
 
-	return Position{
+	return positionmodel.Position{
 		Board:          board,
 		ActiveColor:    position.FEN.ActiveColor,
 		Castling:       position.FEN.Castling,

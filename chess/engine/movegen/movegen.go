@@ -4,9 +4,10 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/chess/builder"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen/legal"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
 type MoveGenerator struct {
@@ -23,7 +24,7 @@ func NewMoveGenerator() (MoveGenerator, error) {
 	}, nil
 }
 
-func (m *MoveGenerator) GenerateMovesFromPosition(position *builder.Position) ([]board.Move, error) {
+func (m *MoveGenerator) GenerateMovesFromPosition(position *positionmodel.Position) ([]board.Move, error) {
 	attackCandidates, err := m.attacks.GenerateAttacksFromPosition(position)
 	if err != nil {
 		return []board.Move{}, fmt.Errorf("GenerateMovesFromPosition: %w", err)
@@ -37,6 +38,10 @@ func (m *MoveGenerator) GenerateMovesFromPosition(position *builder.Position) ([
 		return []board.Move{}, fmt.Errorf("GenerateMovesFromPosition: %w", err)
 	}
 
-	// TODO: delete and replace with check check and then return the fitting moves
-	return pseudoMoves, nil
+	legalMoves, err := legal.GetLegalMovesFromPseudoLegal(pseudoMoves, position, &m.attacks)
+	if err != nil {
+		return []board.Move{}, fmt.Errorf("GenerateMovesFromPosition: %w", err)
+	}
+
+	return legalMoves, nil
 }

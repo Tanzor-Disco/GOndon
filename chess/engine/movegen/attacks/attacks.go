@@ -4,13 +4,13 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/chess/builder"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/bishop"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/king"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/knight"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/pawn"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/queen"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/rook"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
 type AttacksGenerator struct {
@@ -134,7 +134,7 @@ func (a *AttacksGenerator) generateAttacksFromSide(
 	return candidates, nil
 }
 
-func (a *AttacksGenerator) GenerateAttacksFromPosition(position *builder.Position) ([]AttackCandidate, error) {
+func (a *AttacksGenerator) GenerateAttacksFromPosition(position *positionmodel.Position) ([]AttackCandidate, error) {
 	occupied := position.Board.GetOccupied()
 	color := position.ActiveColor
 	var side board.Side
@@ -195,7 +195,7 @@ func (a *AttacksGenerator) modifyEnemyAttacksMaskFromSide(
 	return nil
 }
 
-func (a *AttacksGenerator) GenerateEnemyAttacksMaskFromPosition(position *builder.Position) (board.BitBoard, error) {
+func (a *AttacksGenerator) GenerateEnemyAttacksMaskFromPosition(position *positionmodel.Position) (board.BitBoard, error) {
 	occupied := position.Board.GetOccupied()
 	var color board.SideColor
 	if position.ActiveColor == board.White {
