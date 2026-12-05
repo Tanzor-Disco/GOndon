@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tanzor-disco/gondon/uci/output"
+	"github.com/tanzor-disco/gondon/uci/output/commands"
 )
 
 type UCIWriter struct {
@@ -18,10 +18,10 @@ func NewUCIWriter() UCIWriter {
 	}
 }
 
-func (w *UCIWriter) WriteOutput(output output.Output) error {
+func (w *UCIWriter) WriteOutput(output commands.Output) error {
 	defer w.writer.Flush()
 	if _, err := w.writer.WriteString(output.GetOutput()); err != nil {
-		return fmt.Errorf("Write: %w", err)
+		return fmt.Errorf("WriteOutput: %w", err)
 	}
 	return nil
 }

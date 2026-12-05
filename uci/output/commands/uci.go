@@ -1,4 +1,4 @@
-package output
+package commands
 
 import (
 	"fmt"

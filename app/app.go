@@ -1,11 +1,12 @@
 package app
 
 import (
-	"github.com/tanzor-disco/gondon/chess/builder"
+	"github.com/tanzor-disco/gondon/app/apphandlers"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen"
-	"github.com/tanzor-disco/gondon/uci"
-	"github.com/tanzor-disco/gondon/uci/output"
-	"github.com/tanzor-disco/gondon/uci/parser"
+	"github.com/tanzor-disco/gondon/uci/input"
+	"github.com/tanzor-disco/gondon/uci/input/parser"
+	"github.com/tanzor-disco/gondon/uci/output/commands"
+	"github.com/tanzor-disco/gondon/uci/output/writer"
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 
 	"fmt"
@@ -14,6 +15,7 @@ import (
 type App struct {
 	position      *positionmodel.Position
 	moveGenerator movegen.MoveGenerator // may want to add this to engine struct and keep the engine
+	writer        writer.UCIWriter
 }
 
 func NewApp() (App, error) {
@@ -23,49 +25,50 @@ func NewApp() (App, error) {
 	}
 	return App{
 		moveGenerator: moveGenerator,
+		writer:        writer.NewUCIWriter(),
 	}, nil
 }
 
-func (a *App) handleCommand(command parser.Command) (output.Output, error) {
-	switch cmd := command.(type) {
+func (a *App) handleCommand(command parser.Command) error {
+	switch command := command.(type) {
 	case parser.UCICommand:
-		return output.UCIOutput{}, nil
+		if err := a.writer.WriteOutput(commands.UCIOutput{}); err != nil {
+			return fmt.Errorf("handleCommand: %w", err)
+		}
+
 	case parser.IsReadyCommand:
-		return output.ReadyOutput{}, nil
+		if err := a.writer.WriteOutput(commands.ReadyOutput{}); err != nil {
+			return fmt.Errorf("handleCommand: %w", err)
+		}
+
 	case parser.PositionCommand:
-		var err error
-		position, err := builder.BuildPosition(cmd.Position)
+		position, err := apphandlers.HandlePositionCommand(command)
 		if err != nil {
-			return nil, fmt.Errorf("handleCommand: %w", err)
+			return fmt.Errorf("handleCommand: %w", err)
 		}
 		a.position = &position
-		return output.EmptyOutput{}, nil // temporary; should think of a better way
-	case parser.GoCommand:
-		moves, err := a.moveGenerator.GenerateMovesFromPosition(a.position)
-		if err != nil {
-			return nil, fmt.Errorf("handleCommand: %w", err)
-		}
-		fmt.Println(moves)
-	}
 
-	return nil, fmt.Errorf("handleCommand: invalid command encountered: %v", command)
+	case parser.GoCommand:
+		if err := apphandlers.HandleGoCommand(&a.writer, a.position, &a.moveGenerator); err != nil {
+			return fmt.Errorf("handleCommand: %w", err)
+		}
+	default:
+		return fmt.Errorf("handleCommand: invalid command encountered: %v", command)
+	}
+	return nil
 }
 
 func (a *App) Run() error {
-	UCIHandler := uci.NewUCIHandler()
+
+	inputHandler := input.NewInputHandler()
 
 	for {
-		command, err := UCIHandler.GetCommand()
+		command, err := inputHandler.GetCommand()
 		if err != nil {
 			return fmt.Errorf("Run: %w", err)
 		}
 
-		outputType, err := a.handleCommand(command)
-		if err != nil {
-			return fmt.Errorf("Run: %w", err)
-		}
-
-		if err := UCIHandler.UCIWriter.WriteOutput(outputType); err != nil {
+		if err := a.handleCommand(command); err != nil {
 			return fmt.Errorf("Run: %w", err)
 		}
 	}

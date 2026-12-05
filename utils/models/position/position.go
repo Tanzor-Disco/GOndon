@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/uci/parser"
+	"github.com/tanzor-disco/gondon/uci/input/parser"
 )
 
 type Position struct {

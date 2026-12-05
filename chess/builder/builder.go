@@ -3,7 +3,7 @@ package builder
 import (
 	"fmt"
 	chessboard "github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/uci/parser"
+	"github.com/tanzor-disco/gondon/uci/input/parser"
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 	"slices"
 	"strings"
