@@ -4,6 +4,20 @@ import (
 	"fmt"
 )
 
+const (
+	whiteKingsideRookSquare  = H1
+	whiteQueensideRookSquare = A1
+
+	blackKingsideRookSquare  = H8
+	blackQueensideRookSquare = A8
+
+	whiteKingsideAfterCastleRookSquare  = F1
+	whiteQueensideAfterCastleRookSquare = D1
+
+	blackKingsideAfterCastleRookSquare  = F8
+	blackQueensideAfterCastleRookSquare = D8
+)
+
 type Board struct {
 	White Side
 	Black Side
@@ -93,6 +107,48 @@ func (b *Board) GetSideOccupied(side SideColor) BitBoard {
 	}
 }
 
+func (b *Board) processCastling(
+	castling *CastlingType,
+	fromColor SideColor) error {
+
+	if castling == nil {
+		return nil
+	}
+
+	var rookFrom, rookTo Square
+
+	switch *castling {
+	case CastleWhiteKingside:
+		rookFrom = whiteKingsideRookSquare
+		rookTo = whiteKingsideAfterCastleRookSquare
+
+	case CastleWhiteQueenside:
+		rookFrom = whiteQueensideRookSquare
+		rookTo = whiteQueensideAfterCastleRookSquare
+
+	case CastleBlackKingside:
+		rookFrom = blackKingsideRookSquare
+		rookTo = blackKingsideAfterCastleRookSquare
+
+	case CastleBlackQueenside:
+		rookFrom = blackQueensideRookSquare
+		rookTo = blackQueensideAfterCastleRookSquare
+
+	default:
+		return fmt.Errorf("processCastling: invalid castling type")
+	}
+
+	if err := b.RemovePiece(rookFrom); err != nil {
+		return fmt.Errorf("processCastling: %w", err)
+	}
+
+	if err := b.AddPiece(rookTo, Rook, fromColor); err != nil {
+		return fmt.Errorf("processCastling: %w", err)
+	}
+
+	return nil
+}
+
 func (b *Board) MakeMove(move Move) error {
 	fromPieceType, fromColor, ok := b.PieceAt(move.From)
 	if !ok {
@@ -118,6 +174,10 @@ func (b *Board) MakeMove(move Move) error {
 		if err := b.AddPiece(move.To, fromPieceType, fromColor); err != nil {
 			return fmt.Errorf("MakeMove: %w", err)
 		}
+	}
+
+	if err := b.processCastling(move.Castling, fromColor); err != nil {
+		return fmt.Errorf("MakeMove: %w", err)
 	}
 
 	return nil

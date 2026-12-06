@@ -5,7 +5,6 @@ import (
 
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
-	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/utils"
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
@@ -24,6 +23,9 @@ const (
 	whiteQueensideCastleSquare board.Square = board.C1
 	blackKingsideCastleSquare  board.Square = board.G8
 	blackQueensideCastleSquare board.Square = board.C8
+
+	whiteKingStartSquare board.Square = board.E1
+	blackKingStartSquare board.Square = board.E8
 )
 
 func checkWhiteKingside(occupied, enemyAttacks board.BitBoard) bool {
@@ -90,6 +92,41 @@ func processCastling(
 	return pseudo, nil
 }
 
+func getMoveFromSquares(from, to board.Square) board.Move {
+	var castling *board.CastlingType
+
+	switch {
+	case from == whiteKingStartSquare && to == whiteKingsideCastleSquare:
+		temp := board.CastleWhiteKingside
+		castling = &temp
+
+	case from == whiteKingStartSquare && to == whiteQueensideCastleSquare:
+		temp := board.CastleWhiteQueenside
+		castling = &temp
+
+	case from == blackKingStartSquare && to == blackKingsideCastleSquare:
+		temp := board.CastleBlackKingside
+		castling = &temp
+
+	case from == blackKingStartSquare && to == blackQueensideCastleSquare:
+		temp := board.CastleBlackQueenside
+		castling = &temp
+	}
+
+	move := board.NewMove(from, to, nil, castling)
+	return move
+}
+
+func getPseudoLegalMovesFromSquareAndBitboard(from board.Square, pseudo board.BitBoard) []board.Move {
+	toSquares := pseudo.GetOccupiedSquares()
+	moves := make([]board.Move, 0, len(toSquares))
+	for _, to := range toSquares {
+		move := getMoveFromSquares(from, to)
+		moves = append(moves, move)
+	}
+	return moves
+}
+
 func GetPseudoLegalMovesFromKingCandidate(
 	candidate attacks.AttackCandidate,
 	pseudo, occupied, enemyAttacks board.BitBoard,
@@ -100,6 +137,6 @@ func GetPseudoLegalMovesFromKingCandidate(
 		return []board.Move{}, fmt.Errorf("GetPseudoLegalMovesFromKingCandidate: %w", err)
 	}
 
-	moves, err := utils.GetPseudoLegalMovesFromSquareAndBitboard(candidate.From, pseudo)
+	moves := getPseudoLegalMovesFromSquareAndBitboard(candidate.From, pseudo)
 	return moves, nil
 }
