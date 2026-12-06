@@ -33,11 +33,7 @@ func getPseudoLegalFromCandidate(
 			return []board.Move{}, fmt.Errorf("getPseudoLegalFromCandidate: %w", err)
 		}
 	default:
-		var err error
-		moves, err = utils.GetPseudoLegalMovesFromSquareAndBitboard(candidate.From, pseudo)
-		if err != nil {
-			return []board.Move{}, fmt.Errorf("getPseudoLegalFromCandidate: %w", err)
-		}
+		moves = utils.GetPseudoLegalMovesFromSquareAndBitboard(candidate.From, pseudo)
 	}
 	return moves, nil
 }

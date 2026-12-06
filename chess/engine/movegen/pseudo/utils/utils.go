@@ -8,7 +8,7 @@ func GetPseudoLegalMovesFromSquareAndBitboard(from board.Square, pseudo board.Bi
 	toSquares := pseudo.GetOccupiedSquares()
 	moves := make([]board.Move, 0, len(toSquares))
 	for _, to := range toSquares {
-		move := board.NewMove(from, to, nil, nil)
+		move := board.NewMove(from, to, nil, nil, nil)
 		moves = append(moves, move)
 	}
 	return moves

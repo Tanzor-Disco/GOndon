@@ -107,6 +107,35 @@ func (b *Board) GetSideOccupied(side SideColor) BitBoard {
 	}
 }
 
+func (b *Board) processMove(
+	move Move,
+	fromPieceType PieceType,
+	fromColor SideColor) error {
+
+	if _, toColor, ok := b.PieceAt(move.To); ok {
+		if toColor == fromColor {
+			return fmt.Errorf("processMove: cannot move to the square already occupied by the same side")
+		}
+		if err := b.RemovePiece(move.To); err != nil {
+			return fmt.Errorf("processMove: %w", err)
+		}
+	}
+	if err := b.RemovePiece(move.From); err != nil {
+		return fmt.Errorf("processMove: %w", err)
+	}
+
+	if move.Promotion != nil {
+		if err := b.AddPiece(move.To, *move.Promotion, fromColor); err != nil {
+			return fmt.Errorf("processMove: %w", err)
+		}
+	} else {
+		if err := b.AddPiece(move.To, fromPieceType, fromColor); err != nil {
+			return fmt.Errorf("processMove: %w", err)
+		}
+	}
+	return nil
+}
+
 func (b *Board) processCastling(
 	castling *CastlingType,
 	fromColor SideColor) error {
@@ -149,34 +178,31 @@ func (b *Board) processCastling(
 	return nil
 }
 
+func (b *Board) processEnPassant(move Move) error {
+	if move.EnPassantCaptureSquare == nil {
+		return nil
+	}
+	if err := b.RemovePiece(*move.EnPassantCaptureSquare); err != nil {
+		return fmt.Errorf("processEnPassant: %w", err)
+	}
+	return nil
+}
+
 func (b *Board) MakeMove(move Move) error {
 	fromPieceType, fromColor, ok := b.PieceAt(move.From)
 	if !ok {
-		return fmt.Errorf("MakeMove: PieceAt: cannot make move: no piece found at the square")
+		return fmt.Errorf("MakeMove: cannot make move: no piece found at the square")
 	}
-	if _, toColor, ok := b.PieceAt(move.To); ok {
-		if toColor == fromColor {
-			return fmt.Errorf("MakeMove: cannot move to the square already occupied by the same side")
-		}
-		if err := b.RemovePiece(move.To); err != nil {
-			return fmt.Errorf("MakeMove: %w", err)
-		}
-	}
-	if err := b.RemovePiece(move.From); err != nil {
+
+	if err := b.processMove(move, fromPieceType, fromColor); err != nil {
 		return fmt.Errorf("MakeMove: %w", err)
 	}
 
-	if move.Promotion != nil {
-		if err := b.AddPiece(move.To, *move.Promotion, fromColor); err != nil {
-			return fmt.Errorf("MakeMove: %w", err)
-		}
-	} else {
-		if err := b.AddPiece(move.To, fromPieceType, fromColor); err != nil {
-			return fmt.Errorf("MakeMove: %w", err)
-		}
+	if err := b.processCastling(move.Castling, fromColor); err != nil {
+		return fmt.Errorf("MakeMove: %w", err)
 	}
 
-	if err := b.processCastling(move.Castling, fromColor); err != nil {
+	if err := b.processEnPassant(move); err != nil {
 		return fmt.Errorf("MakeMove: %w", err)
 	}
 

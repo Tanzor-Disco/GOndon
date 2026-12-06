@@ -19,18 +19,24 @@ func isValidCastlingType(castling CastlingType) bool {
 }
 
 type Move struct {
-	From      Square
-	To        Square
-	Promotion *PieceType
-	Castling  *CastlingType
+	From                   Square
+	To                     Square
+	Promotion              *PieceType
+	Castling               *CastlingType
+	EnPassantCaptureSquare *Square
 }
 
-func NewMove(from, to Square, promotion *PieceType, castling *CastlingType) Move {
+func NewMove(
+	from, to Square,
+	promotion *PieceType,
+	castling *CastlingType,
+	captureSquare *Square) Move {
 	return Move{
-		From:      from,
-		To:        to,
-		Promotion: promotion,
-		Castling:  castling,
+		From:                   from,
+		To:                     to,
+		Promotion:              promotion,
+		Castling:               castling,
+		EnPassantCaptureSquare: captureSquare,
 	}
 }
 
@@ -38,7 +44,8 @@ func IsValidMove(move Move) bool {
 	if !IsValidSquare(move.To) ||
 		!IsValidSquare(move.From) ||
 		(move.Promotion != nil && !IsValidPieceType(*move.Promotion)) ||
-		(move.Castling != nil && !isValidCastlingType(*move.Castling)) {
+		(move.Castling != nil && !isValidCastlingType(*move.Castling)) ||
+		(move.EnPassantCaptureSquare != nil && !IsValidSquare(*move.EnPassantCaptureSquare)) {
 		return false
 	}
 	return true

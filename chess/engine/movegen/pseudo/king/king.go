@@ -113,7 +113,7 @@ func getMoveFromSquares(from, to board.Square) board.Move {
 		castling = &temp
 	}
 
-	move := board.NewMove(from, to, nil, castling)
+	move := board.NewMove(from, to, nil, castling, nil)
 	return move
 }
 

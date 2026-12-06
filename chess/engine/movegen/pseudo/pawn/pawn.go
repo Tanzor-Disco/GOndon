@@ -56,7 +56,7 @@ func processForwardMoves(
 	}
 
 	if !board.IsValidSquare(firstForwardMove) || occupied.HasPieceAtSquare(firstForwardMove) {
-		return 0, nil
+		return pseudo, nil
 	}
 	if err := pseudo.SetPiece(firstForwardMove); err != nil {
 		return 0, fmt.Errorf("processForwardMoves: %w", err)
@@ -83,13 +83,44 @@ func getPromotionVariations(from, to board.Square) []board.Move {
 	}
 	moves := make([]board.Move, 0, len(pieces))
 	for _, piece := range pieces {
-		move := board.NewMove(from, to, &piece)
+		move := board.NewMove(from, to, &piece, nil, nil)
 		moves = append(moves, move)
 	}
 	return moves
 }
 
-func getMovesFromSquareAndBitboardWithPromotion(from board.Square, legal board.BitBoard) []board.Move {
+func getEnPassantCaptureSquare(position *positionmodel.Position, from, to board.Square) (*board.Square, error) {
+
+	if _, _, ok := position.Board.PieceAt(to); ok {
+		return nil, nil
+	}
+
+	fromRank, fromFile, err := board.GetRankAndFileFromSquare(from)
+	if err != nil {
+		return nil, fmt.Errorf("getEnPassantCaptureSquare: %w", err)
+	}
+
+	_, toFile, err := board.GetRankAndFileFromSquare(to)
+	if err != nil {
+		return nil, fmt.Errorf("getEnPassantCaptureSquare: %w", err)
+	}
+
+	if fromFile == toFile {
+		return nil, nil
+	}
+
+	square, err := board.GetSquareFromRankAndFile(fromRank, toFile)
+	if err != nil {
+		return nil, fmt.Errorf("getEnPassantCaptureSquare: %w", err)
+	}
+	return &square, nil
+}
+
+func getMovesFromSquareAndBitboardWithPromotion(
+	position *positionmodel.Position,
+	from board.Square,
+	legal board.BitBoard) ([]board.Move, error) {
+
 	var moves []board.Move
 	toSquares := legal.GetOccupiedSquares()
 	for _, square := range toSquares {
@@ -98,10 +129,14 @@ func getMovesFromSquareAndBitboardWithPromotion(from board.Square, legal board.B
 			moves = append(moves, squareMoves...)
 			continue
 		}
-		move := board.NewMove(from, square, nil)
+		enPassantCaptureSquare, err := getEnPassantCaptureSquare(position, from, square)
+		if err != nil {
+			return []board.Move{}, fmt.Errorf("getMovesFromSquareAndBitboardWithPromotion: %w", err)
+		}
+		move := board.NewMove(from, square, nil, nil, enPassantCaptureSquare)
 		moves = append(moves, move)
 	}
-	return moves
+	return moves, nil
 }
 
 func GetPseudoLegalMovesFromPawnCandidate(
@@ -121,6 +156,9 @@ func GetPseudoLegalMovesFromPawnCandidate(
 		return []board.Move{}, fmt.Errorf("GetPseudoLegalMovesFromPawn: %w", err)
 	}
 
-	moves := getMovesFromSquareAndBitboardWithPromotion(candidate.From, legal)
+	moves, err := getMovesFromSquareAndBitboardWithPromotion(position, candidate.From, legal)
+	if err != nil {
+		return []board.Move{}, fmt.Errorf("GetPseudoLegalMovesFromPawnCandidate: %w", err)
+	}
 	return moves, nil
 }
