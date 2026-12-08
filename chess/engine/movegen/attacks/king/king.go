@@ -22,9 +22,12 @@ func getAttacksFromSquare(square board.Square) (board.BitBoard, error) {
 		{rank, file - 1},
 		{rank + 1, file - 1},
 	}
+
 	var attacks board.BitBoard
 	for _, candidate := range candidates {
 		if !candidate.IsValidSquare() {
+			if square == board.E8 {
+			}
 			continue
 		}
 

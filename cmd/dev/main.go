@@ -2,11 +2,11 @@ package main
 
 import (
 	"fmt"
-	"log"
 
-	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/pawn"
+	"github.com/tanzor-disco/gondon/chess/board"
 )
 
 func main() {
-	fmt.Println(pawn.GetPseudoLegalMovesFromPawn())
+	square, _ := board.GetSquareFromRankAndFile(7, 5)
+	fmt.Println(board.IsValidSquare(square))
 }

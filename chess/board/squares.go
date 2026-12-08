@@ -82,7 +82,7 @@ const (
 )
 
 func IsValidSquare(square Square) bool {
-	return square < 64
+	return square < EmptySquare
 }
 
 func GetSquareFromRankAndFile(rank, file int) (Square, error) {
