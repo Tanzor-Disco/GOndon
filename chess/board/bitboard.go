@@ -56,3 +56,13 @@ func (b BitBoard) GetOccupiedSquares() []Square {
 	}
 	return squares
 }
+
+func (b BitBoard) GetPiecesAmount() int {
+	var amount int
+	for b != 0 {
+		amount++
+		firstOccupiedIdx := bits.TrailingZeros(uint(amount))
+		b &^= 1 << firstOccupiedIdx
+	}
+	return amount
+}

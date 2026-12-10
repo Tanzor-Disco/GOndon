@@ -2,7 +2,7 @@ package app
 
 import (
 	"github.com/tanzor-disco/gondon/app/apphandlers"
-	"github.com/tanzor-disco/gondon/chess/engine/movegen"
+	"github.com/tanzor-disco/gondon/chess/engine"
 	"github.com/tanzor-disco/gondon/uci/input"
 	"github.com/tanzor-disco/gondon/uci/input/parser"
 	"github.com/tanzor-disco/gondon/uci/output/commands"
@@ -13,19 +13,19 @@ import (
 )
 
 type App struct {
-	position      *positionmodel.Position
-	moveGenerator movegen.MoveGenerator // may want to add this to engine struct and keep the engine
-	writer        writer.UCIWriter
+	position *positionmodel.Position
+	engine   engine.Engine // may want to add this to engine struct and keep the engine
+	writer   writer.UCIWriter
 }
 
 func NewApp() (App, error) {
-	moveGenerator, err := movegen.NewMoveGenerator()
+	engine, err := engine.NewEngine()
 	if err != nil {
 		return App{}, fmt.Errorf("NewApp: %w", err)
 	}
 	return App{
-		moveGenerator: moveGenerator,
-		writer:        writer.NewUCIWriter(),
+		engine: engine,
+		writer: writer.NewUCIWriter(),
 	}, nil
 }
 
@@ -49,7 +49,7 @@ func (a *App) handleCommand(command parser.Command) error {
 		a.position = &position
 
 	case parser.GoCommand:
-		if err := apphandlers.HandleGoCommand(&a.writer, a.position, &a.moveGenerator); err != nil {
+		if err := apphandlers.HandleGoCommand(&a.writer, a.position, &a.engine); err != nil {
 			return fmt.Errorf("handleCommand: %w", err)
 		}
 	default:
