@@ -2,23 +2,13 @@ package material
 
 import (
 	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/utils/constants/piecevalues"
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
-const (
-	pawnValue   = 100
-	knightValue = 320
-	bishopValue = 330
-	rookValue   = 500
-	queenValue  = 900
-	kingValue   = 0
-)
-
-var pieceValues = [6]int{pawnValue, knightValue, bishopValue, rookValue, queenValue, kingValue}
-
 func evaluatePiece(piece board.PieceType, pieceBitBoard board.BitBoard) int {
 	amount := pieceBitBoard.GetPiecesAmount()
-	cost := pieceValues[piece]
+	cost := piecevalues.Pieces[piece]
 	return amount * cost
 }
 
@@ -32,8 +22,8 @@ func evaluateSideMaterial(side board.Side) int {
 }
 
 func EvaluateMaterialDifference(position *positionmodel.Position) int {
-	whiteMaterial := evaluateSideMaterial(position.Board.White)
-	blackMaterial := evaluateSideMaterial(position.Board.Black)
+	whiteMaterial := evaluateSideMaterial(position.Board.Sides[board.White])
+	blackMaterial := evaluateSideMaterial(position.Board.Sides[board.Black])
 	diff := whiteMaterial - blackMaterial
 	return diff
 }

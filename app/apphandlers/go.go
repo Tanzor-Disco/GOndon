@@ -17,10 +17,6 @@ func HandleGoCommand(
 		return fmt.Errorf("HandleGoCommand: given nil position as an argument")
 	}
 
-	// moves, err := generator..GenerateMovesFromPosition(position)
-	// if err != nil {
-	// 	return fmt.Errorf("HandleGoCommand: %w", err)
-	// }
-	// fmt.Println(moves)
+	engine.FindBestMoveFromPosition(position) //edit later
 	return nil
 }

@@ -19,8 +19,7 @@ const (
 )
 
 type Board struct {
-	White Side
-	Black Side
+	Sides [2]Side
 }
 
 func NewBoard() (Board, error) {
@@ -35,8 +34,7 @@ func NewBoard() (Board, error) {
 	}
 
 	return Board{
-		White: white,
-		Black: black,
+		Sides: [2]Side{white, black},
 	}, nil
 }
 
@@ -45,12 +43,12 @@ func (b *Board) PieceAt(square Square) (PieceType, SideColor, bool) {
 		return NoPiece, NoColor, false
 	}
 
-	pieceType, ok := b.Black.PieceAt(square)
+	pieceType, ok := b.Sides[Black].PieceAt(square)
 	if ok {
 		return pieceType, Black, true
 	}
 
-	pieceType, ok = b.White.PieceAt(square)
+	pieceType, ok = b.Sides[White].PieceAt(square)
 	if ok {
 		return pieceType, White, true
 	}
@@ -70,9 +68,9 @@ func (b *Board) AddPiece(square Square, piece PieceType, color SideColor) error 
 	}
 
 	if color == White {
-		b.White.AddPiece(piece, square)
+		b.Sides[White].AddPiece(piece, square)
 	} else {
-		b.Black.AddPiece(piece, square)
+		b.Sides[Black].AddPiece(piece, square)
 	}
 	return nil
 }
@@ -82,26 +80,26 @@ func (b *Board) RemovePiece(square Square) error {
 		return fmt.Errorf("RemovePiece: invalid square")
 	}
 
-	if _, ok := b.White.PieceAt(square); ok {
-		return b.White.RemovePiece(square)
+	if _, ok := b.Sides[White].PieceAt(square); ok {
+		return b.Sides[White].RemovePiece(square)
 	}
-	if _, ok := b.Black.PieceAt(square); ok {
-		return b.Black.RemovePiece(square)
+	if _, ok := b.Sides[Black].PieceAt(square); ok {
+		return b.Sides[Black].RemovePiece(square)
 	}
 
 	return fmt.Errorf("RemovePiece: no pieces at the square")
 }
 
 func (b *Board) GetOccupied() BitBoard {
-	return b.White.GetOccupied() | b.Black.GetOccupied()
+	return b.Sides[White].GetOccupied() | b.Sides[Black].GetOccupied()
 }
 
 func (b *Board) GetSideOccupied(side SideColor) BitBoard {
 	switch side {
 	case White:
-		return b.White.GetOccupied()
+		return b.Sides[White].GetOccupied()
 	case Black:
-		return b.Black.GetOccupied()
+		return b.Sides[Black].GetOccupied()
 	default:
 		return 0
 	}

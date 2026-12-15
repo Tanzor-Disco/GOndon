@@ -59,6 +59,7 @@ func buildPieces(placement string, moves []chessboard.Move, board *chessboard.Bo
 
 func BuildPosition(position parser.Position) (positionmodel.Position, error) {
 	var board chessboard.Board
+	board.Sides[chessboard.Black].Color = chessboard.Black
 	if err := buildPieces(position.FEN.PiecePlacement, position.Moves, &board); err != nil {
 		return positionmodel.Position{}, fmt.Errorf("BuildPosition: %w", err)
 	}

@@ -45,3 +45,11 @@ func (m *MoveGenerator) GenerateMovesFromPosition(position *positionmodel.Positi
 
 	return legalMoves, nil
 }
+
+func (g *MoveGenerator) GenerateEnemyAttacksMaskFromPosition(position *positionmodel.Position) (board.BitBoard, error) {
+	enemy, err := g.attacks.GenerateEnemyAttacksMaskFromPosition(position)
+	if err != nil {
+		return 0, fmt.Errorf("GenerateEnemyAttacksMaskFromPosition: %w", err)
+	}
+	return enemy, nil
+}

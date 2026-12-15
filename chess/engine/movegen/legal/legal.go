@@ -8,13 +8,6 @@ import (
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
-func getKingBitBoard(activeColor board.SideColor, chessboard board.Board) board.BitBoard {
-	if activeColor == board.White {
-		return chessboard.White.Pieces[board.King]
-	}
-	return chessboard.Black.Pieces[board.King]
-}
-
 func kingSafeAfterMove(
 	// generates all attacks for a new board for every candidate
 	// has asymptotic O(n*k); might be slow; might want to refactor later
@@ -38,7 +31,7 @@ func kingSafeAfterMove(
 		return false, fmt.Errorf("notInstantCheckmate: %w", err)
 	}
 
-	kingBitBoard := getKingBitBoard(kingColor, newPosition.Board)
+	kingBitBoard := newPosition.Board.Sides[kingColor].Pieces[board.King]
 
 	return attacks&kingBitBoard == 0, nil
 }

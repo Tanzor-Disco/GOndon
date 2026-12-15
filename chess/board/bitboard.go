@@ -61,7 +61,7 @@ func (b BitBoard) GetPiecesAmount() int {
 	var amount int
 	for b != 0 {
 		amount++
-		firstOccupiedIdx := bits.TrailingZeros(uint(amount))
+		firstOccupiedIdx := bits.TrailingZeros(uint(b))
 		b &^= 1 << firstOccupiedIdx
 	}
 	return amount
