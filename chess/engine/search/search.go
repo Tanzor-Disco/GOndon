@@ -2,7 +2,6 @@ package search
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/chess/engine/eval"
@@ -77,7 +76,7 @@ func (h *searchHandler) processPositionMoves(
 	}
 
 	var bestResult SearchResult
-	bestResult.Eval = math.MinInt
+	bestResult.Eval = minPositionEval
 
 	for _, move := range candidates {
 		newPosition, err := position.MakeMoveWithCopy(move)
@@ -91,7 +90,6 @@ func (h *searchHandler) processPositionMoves(
 		}
 		result.Eval = -result.Eval
 		if result.Eval >= beta {
-			h.stats.betaCutoffs++
 			return result, nil
 		}
 
@@ -109,10 +107,7 @@ func (h *searchHandler) getPositionEvaluation(
 	depth, alpha, beta int,
 	moves []board.Move) (SearchResult, error) {
 
-	h.stats.nodes++
-
 	if depth == 0 {
-		h.stats.evalCalls++
 
 		var resultEval int
 		if position.ActiveColor == board.Black {

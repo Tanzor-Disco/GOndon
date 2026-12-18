@@ -17,6 +17,6 @@ func HandleGoCommand(
 		return fmt.Errorf("HandleGoCommand: given nil position as an argument")
 	}
 
-	engine.FindBestMoveFromPosition(position) //edit later
+	engine.FindBestMoveFromPosition(position, 5) //edit later
 	return nil
 }

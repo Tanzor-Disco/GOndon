@@ -22,7 +22,7 @@ func NewEngine() (Engine, error) {
 	}, nil
 }
 
-func (e *Engine) FindBestMoveFromPosition(position *positionmodel.Position) {
-	eval, _ := search.GetSearchResultFromPosition(&e.moveGenerator, position, 7) //change to depth here
+func (e *Engine) FindBestMoveFromPosition(position *positionmodel.Position, depth int) {
+	eval, _ := search.GetSearchResultFromPosition(&e.moveGenerator, position, depth)
 	fmt.Printf("eval is %d\n", eval)
 }

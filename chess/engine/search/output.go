@@ -2,22 +2,19 @@ package search
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen"
 	"github.com/tanzor-disco/gondon/utils/models/position"
 )
 
-type searchStats struct {
-	nodes       int
-	betaCutoffs int
-	evalCalls   int
-}
+const (
+	minPositionEval = -1_000_000
+	maxPositionEval = 1_000_000
+)
 
 type searchHandler struct {
 	generator *movegen.MoveGenerator
-	stats     searchStats
 }
 
 func newSearchHandler(generator *movegen.MoveGenerator) searchHandler {
@@ -32,7 +29,7 @@ func GetSearchResultFromPosition(
 	depth int) (SearchResult, error) {
 
 	handler := newSearchHandler(generator)
-	result, err := handler.getPositionEvaluation(position, depth, math.MinInt, math.MaxInt, make([]board.Move, 0, depth))
+	result, err := handler.getPositionEvaluation(position, depth, minPositionEval, maxPositionEval, make([]board.Move, 0, depth))
 	if err != nil {
 		return SearchResult{}, fmt.Errorf("FindBestMoveFromPosition: %w", err)
 	}
@@ -41,6 +38,5 @@ func GetSearchResultFromPosition(
 		result.Eval = -result.Eval
 	}
 
-	fmt.Printf("%+v\n", handler.stats)
 	return result, nil
 }
