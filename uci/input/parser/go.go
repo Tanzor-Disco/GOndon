@@ -12,6 +12,7 @@ type GoCommand struct {
 	Binc      *int
 	MovesToGo *int
 	MoveTime  *int
+	Depth *int
 }
 
 func (c GoCommand) isCommand() {}
@@ -84,6 +85,14 @@ func parseGo(args []string) (Command, error) {
 				return GoCommand{}, fmt.Errorf("ParseGo: %w", err)
 			}
 			command.MoveTime = &amount
+			currIdx += 2
+
+		case "depth":
+			amount, err := parseArg(args, currIdx, arg)
+			if err != nil {
+				return GoCommand{}, fmt.Errorf("ParseGo: %w", err)
+			}
+			command.Depth = &amount
 			currIdx += 2
 
 		default:

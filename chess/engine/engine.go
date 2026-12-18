@@ -22,7 +22,11 @@ func NewEngine() (Engine, error) {
 	}, nil
 }
 
-func (e *Engine) FindBestMoveFromPosition(position *positionmodel.Position, depth int) {
-	eval, _ := search.GetSearchResultFromPosition(&e.moveGenerator, position, depth)
-	fmt.Printf("eval is %d\n", eval)
+func (e *Engine) FindBestMovesFromPosition(position *positionmodel.Position, depth int) (search.SearchResult,error){
+	result, err := search.GetSearchResultFromPosition(&e.moveGenerator, position, depth)
+	if err != nil{
+		return search.SearchResult{},fmt.Errorf("FindBestMovesFromPosition: %w",err)
+	}
+	
+	return result,nil
 }

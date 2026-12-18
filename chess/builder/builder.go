@@ -25,7 +25,7 @@ func buildElement(el rune, board *chessboard.Board, pieceIdx *chessboard.Square)
 	}
 
 	lower := unicode.ToLower(el)
-	pieceType, ok := chessboard.PieceTypeMap[lower]
+	pieceType, ok := chessboard.RuneToPiece[lower]
 	if !ok {
 		return fmt.Errorf("buildElement: invalid piece type: %q", el)
 	}

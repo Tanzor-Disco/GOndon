@@ -18,11 +18,20 @@ func IsValidPieceType(piece PieceType) bool {
 	return piece < NoPiece
 }
 
-var PieceTypeMap = map[rune]PieceType{
+var RuneToPiece = map[rune]PieceType{
 	'p': Pawn,
 	'n': Knight,
 	'b': Bishop,
 	'r': Rook,
 	'q': Queen,
 	'k': King,
+}
+
+var PieceToString = map[PieceType]string{
+	Pawn:   "p",
+	Knight: "n",
+	Bishop: "b",
+	Rook:   "r",
+	Queen:  "q",
+	King:   "k",
 }

@@ -49,7 +49,7 @@ func (a *App) handleCommand(command parser.Command) error {
 		a.position = &position
 
 	case parser.GoCommand:
-		if err := apphandlers.HandleGoCommand(&a.writer, a.position, &a.engine); err != nil {
+		if err := apphandlers.HandleGoCommand(command,&a.writer, a.position, &a.engine); err != nil {
 			return fmt.Errorf("handleCommand: %w", err)
 		}
 	default:

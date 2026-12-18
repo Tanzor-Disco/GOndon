@@ -5,10 +5,17 @@ import (
 
 	"github.com/tanzor-disco/gondon/chess/engine"
 	"github.com/tanzor-disco/gondon/uci/output/writer"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position" 
+	"github.com/tanzor-disco/gondon/uci/input/parser"
+	"github.com/tanzor-disco/gondon/uci/output/commands"
+)
+
+const(
+	defaultDepth = 5
 )
 
 func HandleGoCommand(
+	command parser.GoCommand,
 	writer *writer.UCIWriter,
 	position *positionmodel.Position,
 	engine *engine.Engine) error {
@@ -16,7 +23,18 @@ func HandleGoCommand(
 	if position == nil {
 		return fmt.Errorf("HandleGoCommand: given nil position as an argument")
 	}
-
-	engine.FindBestMoveFromPosition(position, 5) //edit later
+	
+	depth := defaultDepth
+	if command.Depth != nil{
+		depth = *command.Depth
+	}
+	
+	searchResult,err := engine.FindBestMovesFromPosition(position, depth)
+	if err != nil{
+		return fmt.Errorf("HandleGoCommand: %w",err)
+	}
+	
+	output := commands.NewGoOutput(searchResult,depth)
+	writer.WriteOutput(output)
 	return nil
 }
