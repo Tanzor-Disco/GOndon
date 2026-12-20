@@ -92,36 +92,11 @@ func processCastling(
 	return pseudo, nil
 }
 
-func getMoveFromSquares(from, to board.Square) board.Move {
-	var castling *board.CastlingType
-
-	switch {
-	case from == whiteKingStartSquare && to == whiteKingsideCastleSquare:
-		temp := board.CastleWhiteKingside
-		castling = &temp
-
-	case from == whiteKingStartSquare && to == whiteQueensideCastleSquare:
-		temp := board.CastleWhiteQueenside
-		castling = &temp
-
-	case from == blackKingStartSquare && to == blackKingsideCastleSquare:
-		temp := board.CastleBlackKingside
-		castling = &temp
-
-	case from == blackKingStartSquare && to == blackQueensideCastleSquare:
-		temp := board.CastleBlackQueenside
-		castling = &temp
-	}
-
-	move := board.NewMove(from, to, nil, castling, nil)
-	return move
-}
-
 func getPseudoLegalMovesFromSquareAndBitboard(from board.Square, pseudo board.BitBoard) []board.Move {
 	toSquares := pseudo.GetOccupiedSquares()
 	moves := make([]board.Move, 0, len(toSquares))
 	for _, to := range toSquares {
-		move := getMoveFromSquares(from, to)
+		move := board.NewMove(from, to, nil)
 		moves = append(moves, move)
 	}
 	return moves

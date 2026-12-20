@@ -16,6 +16,14 @@ const (
 
 	blackKingsideAfterCastleRookSquare  = F8
 	blackQueensideAfterCastleRookSquare = D8
+
+	whiteKingInitialSquare              = E1
+	whiteKingAfterKingsideCastleSquare  = G1
+	whiteKingAfterQueensideCastleSquare = C1
+
+	blackKingInitialSquare              = E8
+	blackKingAfterKingsideCastleSquare  = G8
+	blackKingAfterQueensideCastleSquare = C8
 )
 
 type Board struct {
@@ -134,42 +142,44 @@ func (b *Board) processMove(
 	return nil
 }
 
-func (b *Board) processCastling(
-	castling *CastlingType,
-	fromColor SideColor) error {
+func (b *Board) processCastling(move Move) error {
 
-	if castling == nil {
+	pieceFrom, color, _ := b.PieceAt(move.From)
+	if pieceFrom != King {
 		return nil
 	}
 
-	var rookFrom, rookTo Square
+	var removeSquare, addSquare Square
 
-	switch *castling {
-	case CastleWhiteKingside:
-		rookFrom = whiteKingsideRookSquare
-		rookTo = whiteKingsideAfterCastleRookSquare
+	switch {
+	case move.From == whiteKingInitialSquare &&
+		move.To == whiteKingAfterKingsideCastleSquare:
+		removeSquare = whiteKingsideRookSquare
+		addSquare = whiteKingsideAfterCastleRookSquare
 
-	case CastleWhiteQueenside:
-		rookFrom = whiteQueensideRookSquare
-		rookTo = whiteQueensideAfterCastleRookSquare
+	case move.From == whiteKingInitialSquare &&
+		move.To == whiteKingAfterQueensideCastleSquare:
+		removeSquare = whiteQueensideRookSquare
+		addSquare = whiteQueensideAfterCastleRookSquare
 
-	case CastleBlackKingside:
-		rookFrom = blackKingsideRookSquare
-		rookTo = blackKingsideAfterCastleRookSquare
+	case move.From == blackKingInitialSquare &&
+		move.To == blackKingAfterKingsideCastleSquare:
+		removeSquare = blackKingsideRookSquare
+		addSquare = blackKingsideAfterCastleRookSquare
 
-	case CastleBlackQueenside:
-		rookFrom = blackQueensideRookSquare
-		rookTo = blackQueensideAfterCastleRookSquare
+	case move.From == blackKingInitialSquare &&
+		move.To == blackKingAfterQueensideCastleSquare:
+		removeSquare = blackQueensideRookSquare
+		addSquare = blackQueensideAfterCastleRookSquare
 
 	default:
-		return fmt.Errorf("processCastling: invalid castling type")
+		return nil
 	}
 
-	if err := b.RemovePiece(rookFrom); err != nil {
+	if err := b.RemovePiece(removeSquare); err != nil {
 		return fmt.Errorf("processCastling: %w", err)
 	}
-
-	if err := b.AddPiece(rookTo, Rook, fromColor); err != nil {
+	if err := b.AddPiece(addSquare, Rook, color); err != nil {
 		return fmt.Errorf("processCastling: %w", err)
 	}
 
@@ -177,10 +187,29 @@ func (b *Board) processCastling(
 }
 
 func (b *Board) processEnPassant(move Move) error {
-	if move.EnPassantCaptureSquare == nil {
+	fromPiece, _, _ := b.PieceAt(move.From)
+	_, _, toPieceExists := b.PieceAt(move.To)
+
+	fromRank, fromFile, err := GetRankAndFileFromSquare(move.From)
+	if err != nil {
+		return fmt.Errorf("processEnPassant: %w", err)
+	}
+	_, toFile, err := GetRankAndFileFromSquare(move.To)
+	if err != nil {
+		return fmt.Errorf("processEnPassant: %w", err)
+	}
+
+	if fromPiece != Pawn ||
+		toPieceExists ||
+		toFile == fromFile {
 		return nil
 	}
-	if err := b.RemovePiece(*move.EnPassantCaptureSquare); err != nil {
+
+	enPassantRemoveSquare, err := GetSquareFromRankAndFile(fromRank, toFile)
+	if err != nil {
+		return fmt.Errorf("processEnPassant: %w", err)
+	}
+	if err := b.RemovePiece(enPassantRemoveSquare); err != nil {
 		return fmt.Errorf("processEnPassant: %w", err)
 	}
 	return nil
@@ -192,15 +221,15 @@ func (b *Board) MakeMove(move Move) error {
 		return fmt.Errorf("MakeMove: cannot make move: no piece found at the square")
 	}
 
-	if err := b.processMove(move, fromPieceType, fromColor); err != nil {
-		return fmt.Errorf("MakeMove: %w", err)
-	}
-
-	if err := b.processCastling(move.Castling, fromColor); err != nil {
+	if err := b.processCastling(move); err != nil {
 		return fmt.Errorf("MakeMove: %w", err)
 	}
 
 	if err := b.processEnPassant(move); err != nil {
+		return fmt.Errorf("MakeMove: %w", err)
+	}
+
+	if err := b.processMove(move, fromPieceType, fromColor); err != nil {
 		return fmt.Errorf("MakeMove: %w", err)
 	}
 

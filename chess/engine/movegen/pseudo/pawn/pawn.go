@@ -83,37 +83,10 @@ func getPromotionVariations(from, to board.Square) []board.Move {
 	}
 	moves := make([]board.Move, 0, len(pieces))
 	for _, piece := range pieces {
-		move := board.NewMove(from, to, &piece, nil, nil)
+		move := board.NewMove(from, to, &piece)
 		moves = append(moves, move)
 	}
 	return moves
-}
-
-func getEnPassantCaptureSquare(position *positionmodel.Position, from, to board.Square) (*board.Square, error) {
-
-	if _, _, ok := position.Board.PieceAt(to); ok {
-		return nil, nil
-	}
-
-	fromRank, fromFile, err := board.GetRankAndFileFromSquare(from)
-	if err != nil {
-		return nil, fmt.Errorf("getEnPassantCaptureSquare: %w", err)
-	}
-
-	_, toFile, err := board.GetRankAndFileFromSquare(to)
-	if err != nil {
-		return nil, fmt.Errorf("getEnPassantCaptureSquare: %w", err)
-	}
-
-	if fromFile == toFile {
-		return nil, nil
-	}
-
-	square, err := board.GetSquareFromRankAndFile(fromRank, toFile)
-	if err != nil {
-		return nil, fmt.Errorf("getEnPassantCaptureSquare: %w", err)
-	}
-	return &square, nil
 }
 
 func getMovesFromSquareAndBitboardWithPromotion(
@@ -129,11 +102,8 @@ func getMovesFromSquareAndBitboardWithPromotion(
 			moves = append(moves, squareMoves...)
 			continue
 		}
-		enPassantCaptureSquare, err := getEnPassantCaptureSquare(position, from, square)
-		if err != nil {
-			return []board.Move{}, fmt.Errorf("getMovesFromSquareAndBitboardWithPromotion: %w", err)
-		}
-		move := board.NewMove(from, square, nil, nil, enPassantCaptureSquare)
+
+		move := board.NewMove(from, square, nil)
 		moves = append(moves, move)
 	}
 	return moves, nil

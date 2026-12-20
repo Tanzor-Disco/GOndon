@@ -11,4 +11,5 @@ var routes = map[string]ParserFunc{
 	"ucinewgame": parseNewGame,
 	"go":         parseGo,
 	"position":   parsePosition,
+	"debug":      parseDebug,
 }

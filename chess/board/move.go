@@ -5,47 +5,26 @@ package board
 // By a set of uint8 constants
 // PieceType is a pointer to differentiate the empty state
 
-type CastlingType uint8
-
-const (
-	CastleWhiteKingside CastlingType = iota
-	CastleWhiteQueenside
-	CastleBlackKingside
-	CastleBlackQueenside
-)
-
-func isValidCastlingType(castling CastlingType) bool {
-	return castling <= CastleBlackQueenside
-}
-
 type Move struct {
-	From                   Square
-	To                     Square
-	Promotion              *PieceType
-	Castling               *CastlingType
-	EnPassantCaptureSquare *Square
+	From      Square
+	To        Square
+	Promotion *PieceType
 }
 
 func NewMove(
 	from, to Square,
-	promotion *PieceType,
-	castling *CastlingType,
-	captureSquare *Square) Move {
+	promotion *PieceType) Move {
 	return Move{
-		From:                   from,
-		To:                     to,
-		Promotion:              promotion,
-		Castling:               castling,
-		EnPassantCaptureSquare: captureSquare,
+		From:      from,
+		To:        to,
+		Promotion: promotion,
 	}
 }
 
 func IsValidMove(move Move) bool {
 	if !IsValidSquare(move.To) ||
 		!IsValidSquare(move.From) ||
-		(move.Promotion != nil && !IsValidPieceType(*move.Promotion)) ||
-		(move.Castling != nil && !isValidCastlingType(*move.Castling)) ||
-		(move.EnPassantCaptureSquare != nil && !IsValidSquare(*move.EnPassantCaptureSquare)) {
+		(move.Promotion != nil && !IsValidPieceType(*move.Promotion)) {
 		return false
 	}
 	return true

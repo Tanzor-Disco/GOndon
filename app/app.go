@@ -49,9 +49,16 @@ func (a *App) handleCommand(command parser.Command) error {
 		a.position = &position
 
 	case parser.GoCommand:
-		if err := apphandlers.HandleGoCommand(command,&a.writer, a.position, &a.engine); err != nil {
+		if err := apphandlers.HandleGoCommand(command, &a.writer, a.position, &a.engine); err != nil {
 			return fmt.Errorf("handleCommand: %w", err)
 		}
+
+	case parser.DebugOnCommand:
+		return nil // TODO: add debug behavior
+
+	case parser.NewGameCommand:
+		a.position = nil
+
 	default:
 		return fmt.Errorf("handleCommand: invalid command encountered: %v", command)
 	}

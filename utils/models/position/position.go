@@ -34,6 +34,24 @@ func (p Position) MakeMoveWithCopy(move board.Move) (Position, error) {
 	return p, nil
 }
 
+func (p *Position) MakeMove(move board.Move) error {
+	p.updateHalfmoveClock(move)
+	p.updateFullMoveNumber()
+	p.updateEnPassant(move)
+
+	if err := p.Board.MakeMove(move); err != nil {
+		return fmt.Errorf("MakeMove: %w", err)
+	}
+
+	p.updateCastlingRights(move)
+
+	if err := p.swapActiveColor(); err != nil {
+		return fmt.Errorf("MakeMove: %w", err)
+	}
+
+	return nil
+}
+
 func (p *Position) updateCastlingRights(move board.Move) {
 	if move.From == board.A1 || move.To == board.A1 {
 		p.Castling.WhiteQueenside = false

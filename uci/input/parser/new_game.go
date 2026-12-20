@@ -2,10 +2,10 @@ package parser
 
 import ()
 
-type newGameCommand struct{}
+type NewGameCommand struct{}
 
-func (c newGameCommand) isCommand() {}
+func (c NewGameCommand) isCommand() {}
 
 func parseNewGame(args []string) (Command, error) {
-	return newGameCommand{}, nil
+	return NewGameCommand{}, nil
 }

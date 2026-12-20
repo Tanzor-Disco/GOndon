@@ -12,7 +12,7 @@ type GoCommand struct {
 	Binc      *int
 	MovesToGo *int
 	MoveTime  *int
-	Depth *int
+	Depth     *int
 }
 
 func (c GoCommand) isCommand() {}
