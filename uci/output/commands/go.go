@@ -5,6 +5,7 @@ import (
 	"github.com/tanzor-disco/gondon/chess/engine/search"
 
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -44,8 +45,10 @@ func getMovesString(moves []board.Move) string {
 func (o goOutput) GetOutput() string {
 	moves := getMovesString(o.searchResult.Moves)
 	bestMove := getMoveString(o.searchResult.Moves[0])
+
+	eval := int(math.Round(float64(o.searchResult.Eval)))
 	return fmt.Sprintf(
 		"info depth %d score cp %d pv %s\nbestmove %s\n",
-		o.depth, o.searchResult.Eval, moves, bestMove,
+		o.depth, eval, moves, bestMove,
 	)
 }

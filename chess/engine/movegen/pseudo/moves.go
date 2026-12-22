@@ -40,9 +40,11 @@ func getPseudoLegalFromCandidate(
 
 func getAlliesAndEnemiesFromPosition(position *positionmodel.Position) (board.BitBoard, board.BitBoard) {
 	if position.ActiveColor == board.White {
-		return position.Board.Sides[board.White].GetOccupied(), position.Board.Sides[board.Black].GetOccupied()
+		return position.Board.Sides[board.White].GetOccupiedBitBoard(),
+			position.Board.Sides[board.Black].GetOccupiedBitBoard()
 	}
-	return position.Board.Sides[board.Black].GetOccupied(), position.Board.Sides[board.White].GetOccupied()
+	return position.Board.Sides[board.Black].GetOccupiedBitBoard(),
+		position.Board.Sides[board.White].GetOccupiedBitBoard()
 }
 
 func GetPseudoLegalMovesFromAttacks(

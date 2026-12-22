@@ -99,12 +99,16 @@ func (s *Side) RemovePiece(square Square) error {
 	return nil
 }
 
-func (s *Side) GetOccupied() BitBoard {
+func (s *Side) GetOccupiedBitBoard() BitBoard {
 	var bitboard BitBoard
 	for _, pieceBoard := range s.Pieces {
 		bitboard |= pieceBoard
 	}
 	return bitboard
+}
+
+func (s *Side) GetOccupiedSquares() []Square {
+	return s.GetOccupiedBitBoard().GetOccupiedSquares()
 }
 
 func (s *Side) IsEmpty(square Square) bool {

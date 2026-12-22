@@ -6,15 +6,20 @@ import (
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
-func scoreMove(position *positionmodel.Position, move board.Move) int {
+func scoreMove(
+	position *positionmodel.Position,
+	weights pieceplacement.GameStageWeights,
+	move board.Move) float32 {
 	piece, _, _ := position.Board.PieceAt(move.From)
-	return pieceplacement.GetPiecePlacementScore(piece, move.To, position.ActiveColor)
+	return pieceplacement.GetPiecePlacementScore(piece, position.ActiveColor, move.To, weights)
 }
 
-func scoreMovesBasedOnPlacement(position *positionmodel.Position, moves []board.Move) []int {
-	scores := make([]int, 0, len(moves))
+func scoreMovesBasedOnPlacement(position *positionmodel.Position, moves []board.Move) []float32 {
+	scores := make([]float32, 0, len(moves))
+
+	gameStageWeights := pieceplacement.CalculateGameStageWeights(position)
 	for _, move := range moves {
-		score := scoreMove(position, move)
+		score := scoreMove(position, gameStageWeights, move)
 		scores = append(scores, score)
 	}
 	return scores

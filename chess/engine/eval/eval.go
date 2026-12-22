@@ -11,9 +11,9 @@ const (
 	positionalEvalWeight = 1
 )
 
-func EvaluatePosition(position *positionmodel.Position) int {
+func EvaluatePosition(position *positionmodel.Position) float32 {
 	materialEval := material.EvaluateMaterialDifference(position)
 	positionalEval := pst.EvaluatePiecePlacement(position)
-	return materialEval*materialEvalWeight +
+	return float32(materialEval*materialEvalWeight) +
 		positionalEval*positionalEvalWeight
 }

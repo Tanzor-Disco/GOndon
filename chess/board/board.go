@@ -98,19 +98,27 @@ func (b *Board) RemovePiece(square Square) error {
 	return fmt.Errorf("RemovePiece: no pieces at the square")
 }
 
-func (b *Board) GetOccupied() BitBoard {
-	return b.Sides[White].GetOccupied() | b.Sides[Black].GetOccupied()
+func (b *Board) GetOccupiedBitBoard() BitBoard {
+	return b.Sides[White].GetOccupiedBitBoard() | b.Sides[Black].GetOccupiedBitBoard()
 }
 
-func (b *Board) GetSideOccupied(side SideColor) BitBoard {
+func (b *Board) GetOccupiedSquares() []Square {
+	return b.GetOccupiedBitBoard().GetOccupiedSquares()
+}
+
+func (b *Board) GetSideOccupiedBitBoard(side SideColor) BitBoard {
 	switch side {
 	case White:
-		return b.Sides[White].GetOccupied()
+		return b.Sides[White].GetOccupiedBitBoard()
 	case Black:
-		return b.Sides[Black].GetOccupied()
+		return b.Sides[Black].GetOccupiedBitBoard()
 	default:
 		return 0
 	}
+}
+
+func (b *Board) GetSideOccupiedSquares(side SideColor) []Square {
+	return b.GetSideOccupiedBitBoard(side).GetOccupiedSquares()
 }
 
 func (b *Board) processMove(

@@ -135,7 +135,7 @@ func (a *AttacksGenerator) generateAttacksFromSide(
 }
 
 func (a *AttacksGenerator) GenerateAttacksFromPosition(position *positionmodel.Position) ([]AttackCandidate, error) {
-	occupied := position.Board.GetOccupied()
+	occupied := position.Board.GetOccupiedBitBoard()
 	color := position.ActiveColor
 
 	side := position.Board.Sides[color]
@@ -192,7 +192,7 @@ func (a *AttacksGenerator) modifyEnemyAttacksMaskFromSide(
 }
 
 func (a *AttacksGenerator) GenerateEnemyAttacksMaskFromPosition(position *positionmodel.Position) (board.BitBoard, error) {
-	occupied := position.Board.GetOccupied()
+	occupied := position.Board.GetOccupiedBitBoard()
 	var color board.SideColor
 	if position.ActiveColor == board.White {
 		color = board.Black

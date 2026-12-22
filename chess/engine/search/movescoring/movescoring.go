@@ -13,16 +13,16 @@ const (
 
 type movePair struct {
 	move  board.Move
-	score int
+	score float32
 }
 
-func getMovesOverallScore(position *positionmodel.Position, moves []board.Move) []int {
+func getMovesOverallScore(position *positionmodel.Position, moves []board.Move) []float32 {
 	captureScores := scoreMovesBasedOnCaptures(position, moves)
 	placementScores := scoreMovesBasedOnPlacement(position, moves)
 
-	overallScores := make([]int, 0, len(moves))
+	overallScores := make([]float32, 0, len(moves))
 	for moveIdx := range moves {
-		overallMoveScore := captureWeight*captureScores[moveIdx] +
+		overallMoveScore := float32(captureWeight*captureScores[moveIdx]) +
 			placementWeight*placementScores[moveIdx]
 
 		overallScores = append(overallScores, overallMoveScore)
@@ -30,7 +30,7 @@ func getMovesOverallScore(position *positionmodel.Position, moves []board.Move) 
 	return overallScores
 }
 
-func getMovePairs(moves []board.Move, overallScores []int) []movePair {
+func getMovePairs(moves []board.Move, overallScores []float32) []movePair {
 	pairs := make([]movePair, 0, len(moves))
 	for moveIdx, move := range moves {
 		score := overallScores[moveIdx]
@@ -40,7 +40,7 @@ func getMovePairs(moves []board.Move, overallScores []int) []movePair {
 	return pairs
 }
 
-func sortMovesByScore(moves []board.Move, overallScores []int) []board.Move {
+func sortMovesByScore(moves []board.Move, overallScores []float32) []board.Move {
 	pairs := getMovePairs(moves, overallScores)
 	slices.SortFunc(pairs, func(a, b movePair) int {
 		if a.score > b.score {

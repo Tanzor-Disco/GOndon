@@ -2,80 +2,37 @@ package pieceplacement
 
 import (
 	"github.com/tanzor-disco/gondon/chess/board"
+	"github.com/tanzor-disco/gondon/utils/constants/pieceplacement/piecescores"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
 
-var scores = [6][64]int{
-	// Pawn
-	{
-		0, 0, 0, 0, 0, 0, 0, 0,
-		5, 10, 10, -20, -20, 10, 10, 5,
-		5, -5, -10, 0, 0, -10, -5, 5,
-		0, 0, 0, 20, 20, 0, 0, 0,
-		5, 5, 10, 25, 25, 10, 5, 5,
-		10, 10, 20, 30, 30, 20, 10, 10,
-		50, 50, 50, 50, 50, 50, 50, 50,
-		0, 0, 0, 0, 0, 0, 0, 0,
-	},
-	// Knight
-	{
-		-50, -40, -30, -30, -30, -30, -40, -50,
-		-40, -20, 0, 5, 5, 0, -20, -40,
-		-30, 5, 10, 15, 15, 10, 5, -30,
-		-30, 0, 15, 20, 20, 15, 0, -30,
-		-30, 5, 15, 20, 20, 15, 5, -30,
-		-30, 0, 10, 15, 15, 10, 0, -30,
-		-40, -20, 0, 0, 0, 0, -20, -40,
-		-50, -40, -30, -30, -30, -30, -40, -50,
-	},
-	// Bishop
-	{
-		-20, -10, -10, -10, -10, -10, -10, -20,
-		-10, 5, 0, 0, 0, 0, 5, -10,
-		-10, 10, 10, 10, 10, 10, 10, -10,
-		-10, 0, 10, 10, 10, 10, 0, -10,
-		-10, 5, 5, 10, 10, 5, 5, -10,
-		-10, 0, 5, 10, 10, 5, 0, -10,
-		-10, 0, 0, 0, 0, 0, 0, -10,
-		-20, -10, -10, -10, -10, -10, -10, -20,
-	},
-	// Rook
-	{
-		0, 0, 0, 0, 0, 0, 0, 0,
-		5, 10, 10, 10, 10, 10, 10, 5,
-		-5, 0, 0, 0, 0, 0, 0, -5,
-		-5, 0, 0, 0, 0, 0, 0, -5,
-		-5, 0, 0, 0, 0, 0, 0, -5,
-		-5, 0, 0, 0, 0, 0, 0, -5,
-		-5, 0, 0, 0, 0, 0, 0, -5,
-		0, 0, 0, 5, 5, 0, 0, 0,
-	},
-	// Queen
-	{
-		-20, -10, -10, -5, -5, -10, -10, -20,
-		-10, 0, 5, 0, 0, 0, 0, -10,
-		-10, 5, 5, 5, 5, 5, 0, -10,
-		0, 0, 5, 5, 5, 5, 0, -5,
-		-5, 0, 5, 5, 5, 5, 0, -5,
-		-10, 0, 5, 5, 5, 5, 0, -10,
-		-10, 0, 0, 0, 0, 0, 0, -10,
-		-20, -10, -10, -5, -5, -10, -10, -20,
-	},
-	// King
-	{
-		-30, -40, -40, -50, -50, -40, -40, -30,
-		-30, -40, -40, -50, -50, -40, -40, -30,
-		-30, -40, -40, -50, -50, -40, -40, -30,
-		-30, -40, -40, -50, -50, -40, -40, -30,
-		-20, -30, -30, -40, -40, -30, -30, -20,
-		-10, -20, -20, -20, -20, -20, -20, -10,
-		20, 20, 0, 0, 0, 0, 20, 20,
-		20, 30, 10, 0, 0, 10, 30, 20,
-	},
+type GameStageWeights struct {
+	middleGameWeight float32
+	endGameWeight    float32
 }
 
-func GetPiecePlacementScore(piece board.PieceType, square board.Square, color board.SideColor) int {
-	if color == board.Black {
-		return scores[piece][square^56]
+func CalculateGameStageWeights(position *positionmodel.Position) GameStageWeights {
+	occupied := position.Board.GetOccupiedSquares()
+	var currentGameStageScore int
+	for _, square := range occupied {
+		piece, _, _ := position.Board.PieceAt(square)
+		currentGameStageScore += piecescores.PiecesGameStageWeights[piece]
 	}
-	return scores[piece][square]
+
+	middleGameWeight := float32(currentGameStageScore) / float32(piecescores.InitialGameStageScore)
+	return GameStageWeights{middleGameWeight, 1 - middleGameWeight}
+}
+
+func GetPiecePlacementScore(
+	piece board.PieceType,
+	color board.SideColor,
+	square board.Square,
+	weights GameStageWeights) float32 {
+
+	if color == board.Black {
+		square ^= 56
+	}
+
+	return float32(piecescores.MiddleGameScores[piece][square])*weights.middleGameWeight +
+		float32(piecescores.EndGameScores[piece][square])*weights.endGameWeight
 }
