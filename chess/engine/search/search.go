@@ -111,11 +111,13 @@ func (h *searchHandler) getPositionEvaluation(
 
 	if depth == 0 {
 
-		var resultEval float32
+		resultEval, err := eval.EvaluatePosition(h.generator, position)
+		if err != nil {
+			return SearchResult{}, fmt.Errorf("getPositionEvaluation: %w", err)
+		}
+
 		if position.ActiveColor == board.Black {
-			resultEval = -eval.EvaluatePosition(position)
-		} else {
-			resultEval = eval.EvaluatePosition(position)
+			resultEval = -resultEval
 		}
 
 		result := newSearchResult(resultEval, moves)
