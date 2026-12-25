@@ -15,7 +15,7 @@ func CalculateGameStageWeights(position *positionmodel.Position) GameStageWeight
 	occupied := position.Board.GetOccupiedSquares()
 	var currentGameStageScore int
 	for _, square := range occupied {
-		piece, _, _ := position.Board.PieceAt(square)
+		piece, _ := position.Board.PieceAt(square)
 		currentGameStageScore += piecescores.PiecesGameStageWeights[piece]
 	}
 

@@ -7,9 +7,9 @@ import (
 )
 
 func calcScore(position *positionmodel.Position, move board.Move) int {
-	pieceFrom, _, _ := position.Board.PieceAt(move.From)
-	pieceTo, _, ok := position.Board.PieceAt(move.To)
-	if !ok {
+	pieceFrom, _ := position.Board.PieceAt(move.From)
+	pieceTo, _ := position.Board.PieceAt(move.To)
+	if pieceTo == board.NoPiece {
 		return 0
 	}
 	return 10*piecevalues.Pieces[pieceTo] - piecevalues.Pieces[pieceFrom]

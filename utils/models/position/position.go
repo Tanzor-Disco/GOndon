@@ -92,7 +92,7 @@ func (p *Position) swapActiveColor() error {
 func (p *Position) updateEnPassant(move board.Move) {
 	p.EnPassant = nil
 
-	piece, _, _ := p.Board.PieceAt(move.From)
+	piece, _ := p.Board.PieceAt(move.From)
 	if piece != board.Pawn {
 		return
 	}
@@ -115,12 +115,12 @@ func (p *Position) updateFullMoveNumber() {
 }
 
 func (p *Position) updateHalfmoveClock(move board.Move) {
-	if _, _, ok := p.Board.PieceAt(move.To); ok {
+	if toPiece, _ := p.Board.PieceAt(move.To); toPiece != board.NoPiece {
 		p.HalfmoveClock = 0
 		return
 	}
 
-	if piece, _, _ := p.Board.PieceAt(move.From); piece == board.Pawn {
+	if piece, _ := p.Board.PieceAt(move.From); piece == board.Pawn {
 		p.HalfmoveClock = 0
 		return
 	}

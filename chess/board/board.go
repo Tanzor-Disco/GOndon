@@ -46,22 +46,22 @@ func NewBoard() (Board, error) {
 	}, nil
 }
 
-func (b *Board) PieceAt(square Square) (PieceType, SideColor, bool) {
+func (b *Board) PieceAt(square Square) (PieceType, SideColor) {
 	if !IsValidSquare(square) {
-		return NoPiece, NoColor, false
+		return NoPiece, NoColor
 	}
 
 	pieceType, ok := b.Sides[Black].PieceAt(square)
 	if ok {
-		return pieceType, Black, true
+		return pieceType, Black
 	}
 
 	pieceType, ok = b.Sides[White].PieceAt(square)
 	if ok {
-		return pieceType, White, true
+		return pieceType, White
 	}
 
-	return NoPiece, NoColor, false
+	return NoPiece, NoColor
 }
 
 func (b *Board) AddPiece(square Square, piece PieceType, color SideColor) error {
@@ -126,7 +126,7 @@ func (b *Board) processMove(
 	fromPieceType PieceType,
 	fromColor SideColor) error {
 
-	if _, toColor, ok := b.PieceAt(move.To); ok {
+	if toPiece, toColor := b.PieceAt(move.To); toPiece == NoPiece {
 		if toColor == fromColor {
 			return fmt.Errorf("processMove: cannot move to the square already occupied by the same side")
 		}
@@ -152,7 +152,7 @@ func (b *Board) processMove(
 
 func (b *Board) processCastling(move Move) error {
 
-	pieceFrom, color, _ := b.PieceAt(move.From)
+	pieceFrom, color := b.PieceAt(move.From)
 	if pieceFrom != King {
 		return nil
 	}
@@ -195,8 +195,8 @@ func (b *Board) processCastling(move Move) error {
 }
 
 func (b *Board) processEnPassant(move Move) error {
-	fromPiece, _, _ := b.PieceAt(move.From)
-	_, _, toPieceExists := b.PieceAt(move.To)
+	fromPiece, _ := b.PieceAt(move.From)
+	toPiece, _ := b.PieceAt(move.To)
 
 	fromRank, fromFile, err := GetRankAndFileFromSquare(move.From)
 	if err != nil {
@@ -208,7 +208,7 @@ func (b *Board) processEnPassant(move Move) error {
 	}
 
 	if fromPiece != Pawn ||
-		toPieceExists ||
+		toPiece != NoPiece ||
 		toFile == fromFile {
 		return nil
 	}
@@ -224,8 +224,8 @@ func (b *Board) processEnPassant(move Move) error {
 }
 
 func (b *Board) MakeMove(move Move) error {
-	fromPieceType, fromColor, ok := b.PieceAt(move.From)
-	if !ok {
+	fromPieceType, fromColor := b.PieceAt(move.From)
+	if fromPieceType == NoPiece {
 		return fmt.Errorf("MakeMove: cannot make move: no piece found at the square")
 	}
 

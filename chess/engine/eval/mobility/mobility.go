@@ -23,7 +23,7 @@ func notEvaluatedPiece(piece board.PieceType) bool {
 func getPositionMobilityScore(position *positionmodel.Position, squareCounts map[board.Square]int) int {
 	var score int
 	for square, count := range squareCounts {
-		piece, _, _ := position.Board.PieceAt(square)
+		piece, _ := position.Board.PieceAt(square)
 		if notEvaluatedPiece(piece) {
 			continue
 		}

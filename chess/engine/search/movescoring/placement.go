@@ -10,7 +10,7 @@ func scoreMove(
 	position *positionmodel.Position,
 	weights pieceplacement.GameStageWeights,
 	move board.Move) float32 {
-	piece, _, _ := position.Board.PieceAt(move.From)
+	piece, _ := position.Board.PieceAt(move.From)
 	return pieceplacement.GetPiecePlacementScore(piece, position.ActiveColor, move.To, weights)
 }
 
