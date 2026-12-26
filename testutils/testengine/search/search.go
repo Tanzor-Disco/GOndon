@@ -15,11 +15,11 @@ const (
 )
 
 type SearchResult struct {
-	Eval  int
+	Eval  float32
 	Moves []board.Move
 }
 
-func newSearchResult(eval int, moves []board.Move) SearchResult {
+func newSearchResult(eval float32, moves []board.Move) SearchResult {
 	result := SearchResult{
 		Moves: make([]board.Move, len(moves)),
 	}
@@ -39,7 +39,7 @@ func (h *searchHandler) gotCheckmated(position *positionmodel.Position) (bool, e
 
 func (h *searchHandler) checkCheckmateAndStalemate(
 	position *positionmodel.Position,
-	candidates []board.Move) (int, bool, error) {
+	candidates []board.Move) (float32, bool, error) {
 
 	if len(candidates) != 0 {
 		return 0, false, nil
@@ -58,7 +58,8 @@ func (h *searchHandler) checkCheckmateAndStalemate(
 
 func (h *searchHandler) processPositionMoves(
 	position *positionmodel.Position,
-	depth, alpha, beta int,
+	depth int,
+	alpha, beta float32,
 	moves []board.Move,
 	usePruning, useMoveSort bool) (SearchResult, error) {
 
@@ -107,7 +108,8 @@ func (h *searchHandler) processPositionMoves(
 
 func (h *searchHandler) getPositionEvaluation(
 	position *positionmodel.Position,
-	depth, alpha, beta int,
+	depth int,
+	alpha, beta float32,
 	moves []board.Move,
 	usePruning, useMoveSort bool) (SearchResult, error) {
 
@@ -120,11 +122,12 @@ func (h *searchHandler) getPositionEvaluation(
 
 	if depth == 0 {
 
-		var resultEval int
+		resultEval, err := eval.EvaluatePosition(h.generator, position)
+		if err != nil {
+			return SearchResult{}, fmt.Errorf("getPositionEvaluation: %w", err)
+		}
 		if position.ActiveColor == board.Black {
-			resultEval = -eval.EvaluatePosition(position)
-		} else {
-			resultEval = eval.EvaluatePosition(position)
+			resultEval = -resultEval
 		}
 
 		result := newSearchResult(resultEval, moves)

@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/tanzor-disco/gondon/chess/builder"
 	"github.com/tanzor-disco/gondon/chess/engine/eval"
+	"github.com/tanzor-disco/gondon/chess/engine/movegen"
 	"github.com/tanzor-disco/gondon/uci/input"
 	"github.com/tanzor-disco/gondon/uci/input/parser"
 
@@ -26,5 +27,13 @@ func main() {
 		panic(err)
 	}
 
-	fmt.Println(eval.EvaluatePosition(&position))
+	generator, err := movegen.NewMoveGenerator()
+	if err != nil {
+		panic(err)
+	}
+	score, err := eval.EvaluatePosition(&generator, &position)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(score)
 }

@@ -9,11 +9,11 @@ import (
 func DisplayBoard(b board.Board) (string, error) {
 	var builder strings.Builder
 
-	black, err := DisplaySide(&b.Black)
+	black, err := DisplaySide(&b.Sides[board.Black])
 	if err != nil {
 		return "", fmt.Errorf("DrawBoard: %w", err)
 	}
-	white, err := DisplaySide(&b.White)
+	white, err := DisplaySide(&b.Sides[board.White])
 	if err != nil {
 		return "", fmt.Errorf("DrawBoard: %w", err)
 	}

@@ -6,24 +6,9 @@ import (
 	"testing"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/chess/builder"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen"
-	"github.com/tanzor-disco/gondon/uci/input/parser"
-	"github.com/tanzor-disco/gondon/utils/models/position"
+	"github.com/tanzor-disco/gondon/testutils"
 )
-
-func parsePosition(t *testing.T, input string) position.Position {
-	t.Helper()
-	command, err := parser.ParseCommand("position " + input)
-	if err != nil {
-		t.Fatal(err)
-	}
-	pos, err := builder.BuildPosition(command.(parser.PositionCommand).Position)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return pos
-}
 
 func moveNotation(t *testing.T, move board.Move) string {
 	t.Helper()
@@ -126,24 +111,53 @@ func TestGenerateLegalMoves(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			pos := parsePosition(t, tc.position)
+			pos := testutils.ParsePosition(t, tc.position)
 			moves, err := generator.GenerateMovesFromPosition(&pos)
 			if err != nil {
 				t.Fatal(err)
 			}
-			var got []string
-			for _, move := range moves {
-				name := moveNotation(t, move)
-				if strings.HasPrefix(name, tc.from) {
-					got = append(got, name)
-				}
+			assertMoves(t, moves, tc.from, tc.want)
+		})
+	}
+}
+
+func assertMoves(t *testing.T, moves []board.Move, from, expected string) {
+	t.Helper()
+	var got []string
+	for _, move := range moves {
+		name := moveNotation(t, move)
+		if strings.HasPrefix(name, from) {
+			got = append(got, name)
+		}
+	}
+	want := strings.Fields(expected)
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("moves = %v, want %v", got, want)
+	}
+}
+
+func TestGenerateActiveMoves(t *testing.T) {
+	generator, err := movegen.NewMoveGenerator()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, position, want string
+	}{
+		{"quiet opening", "startpos", ""},
+		{"ordinary capture and en passant", "fen 7k/8/5n2/3pP3/8/8/8/7K w - d6 0 2", "e5d6 e5f6"},
+		{"pinned pawn cannot capture en passant", "fen 7k/8/8/r4pPK/8/8/8/8 w - f6 0 2", ""},
+		{"black captures en passant", "fen 7k/8/8/8/3pP3/8/8/7K b - e3 0 2", "d4e3"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pos := testutils.ParsePosition(t, tc.position)
+			moves, err := generator.GenerateActiveMovesFromPosition(&pos)
+			if err != nil {
+				t.Fatal(err)
 			}
-			want := strings.Fields(tc.want)
-			slices.Sort(got)
-			slices.Sort(want)
-			if !slices.Equal(got, want) {
-				t.Errorf("legal moves = %v, want %v", got, want)
-			}
+			assertMoves(t, moves, "", tc.want)
 		})
 	}
 }
