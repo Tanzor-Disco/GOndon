@@ -88,10 +88,10 @@ func (b *Board) RemovePiece(square Square) error {
 		return fmt.Errorf("RemovePiece: invalid square")
 	}
 
-	if _, ok := b.Sides[White].PieceAt(square); ok {
+	if piece, _ := b.Sides[White].PieceAt(square); piece != NoPiece {
 		return b.Sides[White].RemovePiece(square)
 	}
-	if _, ok := b.Sides[Black].PieceAt(square); ok {
+	if piece, _ := b.Sides[Black].PieceAt(square); piece != NoPiece {
 		return b.Sides[Black].RemovePiece(square)
 	}
 
@@ -126,7 +126,7 @@ func (b *Board) processMove(
 	fromPieceType PieceType,
 	fromColor SideColor) error {
 
-	if toPiece, toColor := b.PieceAt(move.To); toPiece == NoPiece {
+	if toPiece, toColor := b.PieceAt(move.To); toPiece != NoPiece {
 		if toColor == fromColor {
 			return fmt.Errorf("processMove: cannot move to the square already occupied by the same side")
 		}

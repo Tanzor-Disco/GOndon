@@ -88,8 +88,8 @@ func (s *Side) RemovePiece(square Square) error {
 		return fmt.Errorf("RemovePiece: removing from invalid square")
 	}
 
-	piece, ok := s.PieceAt(square)
-	if !ok {
+	piece, _ := s.PieceAt(square)
+	if piece == NoPiece {
 		return fmt.Errorf("RemovePiece: PieceAt: no piece at the square")
 	}
 

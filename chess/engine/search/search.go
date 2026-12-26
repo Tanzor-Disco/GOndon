@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/chess/engine/eval"
 	"github.com/tanzor-disco/gondon/chess/engine/search/movescoring"
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
 )
@@ -110,14 +109,9 @@ func (h *searchHandler) getPositionEvaluation(
 	moves []board.Move) (SearchResult, error) {
 
 	if depth == 0 {
-
-		resultEval, err := eval.EvaluatePosition(h.generator, position)
+		resultEval, err := h.quiescence(position, alpha, beta)
 		if err != nil {
 			return SearchResult{}, fmt.Errorf("getPositionEvaluation: %w", err)
-		}
-
-		if position.ActiveColor == board.Black {
-			resultEval = -resultEval
 		}
 
 		result := newSearchResult(resultEval, moves)
