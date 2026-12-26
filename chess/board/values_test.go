@@ -30,17 +30,17 @@ func TestIsValidColor(t *testing.T) {
 	}
 }
 
-func TestPieceTypeMap(t *testing.T) {
+func TestRuneToPiece(t *testing.T) {
 	want := map[rune]board.PieceType{
 		'p': board.Pawn, 'n': board.Knight, 'b': board.Bishop,
 		'r': board.Rook, 'q': board.Queen, 'k': board.King,
 	}
-	if len(board.PieceTypeMap) != len(want) {
-		t.Fatalf("PieceTypeMap has %d entries, want %d", len(board.PieceTypeMap), len(want))
+	if len(board.RuneToPiece) != len(want) {
+		t.Fatalf("RuneToPiece has %d entries, want %d", len(board.RuneToPiece), len(want))
 	}
 	for symbol, piece := range want {
-		if got, ok := board.PieceTypeMap[symbol]; !ok || got != piece {
-			t.Errorf("PieceTypeMap[%q] = (%v, %v), want (%v, true)", symbol, got, ok, piece)
+		if got, ok := board.RuneToPiece[symbol]; !ok || got != piece {
+			t.Errorf("RuneToPiece[%q] = (%v, %v), want (%v, true)", symbol, got, ok, piece)
 		}
 	}
 }
@@ -79,5 +79,32 @@ func TestIsValidMove(t *testing.T) {
 				t.Errorf("IsValidMove(%+v) = %v, want %v", tt.move, got, tt.want)
 			}
 		})
+	}
+}
+
+func TestSquareCoordinates(t *testing.T) {
+	for rank := range 8 {
+		for file := range 8 {
+			square, err := board.GetSquareFromRankAndFile(rank, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			name := string([]byte{byte('a' + file), byte('1' + rank)})
+			if got := board.SquareToString[square]; got != name {
+				t.Errorf("square at (%d, %d) = %q, want %q", rank, file, got, name)
+			}
+			r, f, err := board.GetRankAndFileFromSquare(square)
+			if err != nil || r != rank || f != file {
+				t.Errorf("coordinates of %s = (%d, %d, %v), want (%d, %d, nil)", name, r, f, err, rank, file)
+			}
+		}
+	}
+	for _, pair := range [][2]int{{-1, 0}, {8, 0}, {0, -1}, {0, 8}} {
+		if _, err := board.GetSquareFromRankAndFile(pair[0], pair[1]); err == nil {
+			t.Errorf("accepted invalid coordinates %v", pair)
+		}
+	}
+	if _, _, err := board.GetRankAndFileFromSquare(board.EmptySquare); err == nil {
+		t.Error("accepted empty square")
 	}
 }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen"
+	"github.com/tanzor-disco/gondon/testutils"
 	"github.com/tanzor-disco/gondon/utils/models/position"
 )
 
@@ -61,7 +62,7 @@ func TestPositionAfterLegalMove(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			before := parsePosition(t, tc.before)
+			before := testutils.ParsePosition(t, tc.before)
 			moves, err := generator.GenerateMovesFromPosition(&before)
 			if err != nil {
 				t.Fatal(err)
@@ -74,11 +75,18 @@ func TestPositionAfterLegalMove(t *testing.T) {
 				if err != nil {
 					t.Fatalf("apply %s: %v", tc.move, err)
 				}
+				want := testutils.ParsePosition(t, tc.after)
 				t.Run("result", func(t *testing.T) {
-					assertPosition(t, after, parsePosition(t, tc.after))
+					assertPosition(t, after, want)
 				})
 				t.Run("original", func(t *testing.T) {
-					assertPosition(t, before, parsePosition(t, tc.before))
+					assertPosition(t, before, testutils.ParsePosition(t, tc.before))
+				})
+				t.Run("in place", func(t *testing.T) {
+					if err := before.MakeMove(move); err != nil {
+						t.Fatalf("apply %s: %v", tc.move, err)
+					}
+					assertPosition(t, before, want)
 				})
 				return
 			}
@@ -90,12 +98,12 @@ func TestPositionAfterLegalMove(t *testing.T) {
 func assertPosition(t *testing.T, got, want position.Position) {
 	t.Helper()
 	for square := board.A1; square <= board.H8; square++ {
-		gotPiece, gotColor, gotOccupied := got.Board.PieceAt(square)
-		wantPiece, wantColor, wantOccupied := want.Board.PieceAt(square)
-		if gotOccupied != wantOccupied || (wantOccupied && (gotPiece != wantPiece || gotColor != wantColor)) {
+		gotPiece, gotColor := got.Board.PieceAt(square)
+		wantPiece, wantColor := want.Board.PieceAt(square)
+		if gotPiece != wantPiece || gotColor != wantColor {
 			rank, file, _ := board.GetRankAndFileFromSquare(square)
-			t.Errorf("square %c%d = (%v, %v, %t), want (%v, %v, %t)",
-				'a'+file, rank+1, gotPiece, gotColor, gotOccupied, wantPiece, wantColor, wantOccupied)
+			t.Errorf("square %c%d = (%v, %v), want (%v, %v)",
+				'a'+file, rank+1, gotPiece, gotColor, wantPiece, wantColor)
 		}
 	}
 	if got.ActiveColor != want.ActiveColor {

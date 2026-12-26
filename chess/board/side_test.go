@@ -48,8 +48,8 @@ func TestSidePieceLifecycle(t *testing.T) {
 						t.Errorf("IsEmpty(%d) = true after adding", square)
 					}
 				}
-				if want := board.BitBoard(0x8000000008000001); s.GetOccupied() != want {
-					t.Errorf("GetOccupied() = %#x, want %#x", s.GetOccupied(), want)
+				if want := board.BitBoard(0x8000000008000001); s.GetOccupiedBitBoard() != want {
+					t.Errorf("GetOccupiedBitBoard() = %#x, want %#x", s.GetOccupiedBitBoard(), want)
 				}
 				if err := s.RemovePiece(board.D4); err != nil {
 					t.Fatalf("RemovePiece(D4): %v", err)
@@ -57,8 +57,8 @@ func TestSidePieceLifecycle(t *testing.T) {
 				if got, ok := s.PieceAt(board.D4); got != board.NoPiece || ok || !s.IsEmpty(board.D4) {
 					t.Error("D4 is not empty after removal")
 				}
-				if want := board.BitBoard(0x8000000000000001); s.GetOccupied() != want {
-					t.Errorf("GetOccupied() after removal = %#x, want %#x", s.GetOccupied(), want)
+				if want := board.BitBoard(0x8000000000000001); s.GetOccupiedBitBoard() != want {
+					t.Errorf("GetOccupiedBitBoard() after removal = %#x, want %#x", s.GetOccupiedBitBoard(), want)
 				}
 				for _, square := range []board.Square{board.A1, board.H8} {
 					if err := s.RemovePiece(square); err != nil {
@@ -80,8 +80,8 @@ func TestSideMixedPieces(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if got := s.GetOccupied(); got != 0x3f {
-		t.Errorf("GetOccupied() = %#x, want 0x3f", got)
+	if got := s.GetOccupiedBitBoard(); got != 0x3f {
+		t.Errorf("GetOccupiedBitBoard() = %#x, want 0x3f", got)
 	}
 	for piece := board.Pawn; piece <= board.King; piece++ {
 		if got, ok := s.PieceAt(board.Square(piece)); got != piece || !ok {
