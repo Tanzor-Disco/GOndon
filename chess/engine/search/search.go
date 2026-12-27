@@ -5,7 +5,7 @@ import (
 
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/chess/engine/search/movescoring"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 const (

@@ -7,7 +7,7 @@ import (
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/legal"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 type MoveGenerator struct {

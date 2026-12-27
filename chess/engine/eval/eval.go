@@ -7,7 +7,7 @@ import (
 	"github.com/tanzor-disco/gondon/chess/engine/eval/mobility"
 	"github.com/tanzor-disco/gondon/chess/engine/eval/pst"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 const (

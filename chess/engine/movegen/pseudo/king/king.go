@@ -5,9 +5,9 @@ import (
 
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
+	parserposition "github.com/tanzor-disco/gondon/utils/models/parserposition"
 )
-
 const (
 	whiteKingsideKingPath   board.BitBoard = 0b111 << board.E1
 	whiteKingsideEmptyPath  board.BitBoard = 0b11 << board.F1
@@ -66,25 +66,25 @@ func processCastling(
 	position *positionmodel.Position) (board.BitBoard, error) {
 	color, castling := position.ActiveColor, position.Castling
 
-	if color == board.White && castling.WhiteKingside && checkWhiteKingside(occupied, enemyAttacks) {
+	if color == board.White && castling[parserposition.WhiteKingside] && checkWhiteKingside(occupied, enemyAttacks) {
 		if err := pseudo.SetPiece(whiteKingsideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
 
-	if color == board.White && castling.WhiteQueenside && checkWhiteQueenside(occupied, enemyAttacks) {
+	if color == board.White && castling[parserposition.WhiteQueenside] && checkWhiteQueenside(occupied, enemyAttacks) {
 		if err := pseudo.SetPiece(whiteQueensideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
 
-	if color == board.Black && castling.BlackKingside && checkBlackKingside(occupied, enemyAttacks) {
+	if color == board.Black && castling[parserposition.BlackKingside] && checkBlackKingside(occupied, enemyAttacks) {
 		if err := pseudo.SetPiece(blackKingsideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}
 	}
 
-	if color == board.Black && castling.BlackQueenside && checkBlackQueenside(occupied, enemyAttacks) {
+	if color == board.Black && castling[parserposition.BlackQueenside] && checkBlackQueenside(occupied, enemyAttacks) {
 		if err := pseudo.SetPiece(blackQueensideCastleSquare); err != nil {
 			return 0, fmt.Errorf("processCastling: %w", err)
 		}

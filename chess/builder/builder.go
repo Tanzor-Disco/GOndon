@@ -3,8 +3,8 @@ package builder
 import (
 	"fmt"
 	chessboard "github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/uci/input/parser"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
+	parserposition "github.com/tanzor-disco/gondon/utils/models/parserposition"
 	"slices"
 	"strings"
 	"unicode"
@@ -60,7 +60,7 @@ func buildPieces(placement string, moves []chessboard.Move, position *positionmo
 	return nil
 }
 
-func BuildPosition(parserPosition parser.Position) (positionmodel.Position, error) {
+func BuildPosition(parserPosition parserposition.Position) (positionmodel.Position, error) {
 	var board chessboard.Board
 	board.Sides[chessboard.Black].Color = chessboard.Black
 

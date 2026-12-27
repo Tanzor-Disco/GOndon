@@ -2,15 +2,14 @@ package position
 
 import (
 	"fmt"
-
 	"github.com/tanzor-disco/gondon/chess/board"
-	"github.com/tanzor-disco/gondon/uci/input/parser"
+	"github.com/tanzor-disco/gondon/utils/models/parserposition"
 )
 
 type Position struct {
 	Board          board.Board
 	ActiveColor    board.SideColor
-	Castling       parser.CastlingRights
+	Castling       [4]bool
 	EnPassant      *board.Square
 	HalfmoveClock  uint8
 	FullmoveNumber uint16
@@ -54,29 +53,29 @@ func (p *Position) MakeMove(move board.Move) error {
 
 func (p *Position) updateCastlingRights(move board.Move) {
 	if move.From == board.A1 || move.To == board.A1 {
-		p.Castling.WhiteQueenside = false
+		p.Castling[parserposition.WhiteQueenside] = false
 	}
 
 	if move.From == board.H1 || move.To == board.H1 {
-		p.Castling.WhiteKingside = false
+		p.Castling[parserposition.WhiteKingside] = false
 	}
 
 	if move.From == board.A8 || move.To == board.A8 {
-		p.Castling.BlackQueenside = false
+		p.Castling[parserposition.BlackQueenside] = false
 	}
 
 	if move.From == board.H8 || move.To == board.H8 {
-		p.Castling.BlackKingside = false
+		p.Castling[parserposition.BlackKingside] = false
 	}
 
 	if move.From == board.E1 {
-		p.Castling.WhiteKingside = false
-		p.Castling.WhiteQueenside = false
+		p.Castling[parserposition.WhiteKingside] = false
+		p.Castling[parserposition.WhiteQueenside] = false
 	}
 
 	if move.From == board.E8 {
-		p.Castling.BlackKingside = false
-		p.Castling.BlackQueenside = false
+		p.Castling[parserposition.BlackKingside] = false
+		p.Castling[parserposition.BlackQueenside] = false
 	}
 }
 

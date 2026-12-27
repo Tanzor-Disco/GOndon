@@ -2,45 +2,26 @@ package parser
 
 import (
 	"fmt"
-	"github.com/tanzor-disco/gondon/chess/board"
 	"strconv"
+
+	"github.com/tanzor-disco/gondon/chess/board"
+	position "github.com/tanzor-disco/gondon/utils/models/parserposition"
 )
 
-var startPosFEN = FEN{
+var startPosFEN = position.FEN{
 	PiecePlacement: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
 	ActiveColor:    board.White,
-	Castling:       CastlingRights{true, true, true, true},
+	Castling:       [4]bool{true, true, true, true},
 	EnPassant:      nil,
 	HalfmoveClock:  0,
 	FullmoveNumber: 1,
 }
 
 type PositionCommand struct {
-	Position Position
+	Position position.Position
 }
 
 func (PositionCommand) isCommand() {}
-
-type CastlingRights struct {
-	WhiteKingside  bool
-	WhiteQueenside bool
-	BlackKingside  bool
-	BlackQueenside bool
-}
-
-type FEN struct {
-	PiecePlacement string
-	ActiveColor    board.SideColor
-	Castling       CastlingRights
-	EnPassant      *board.Square
-	HalfmoveClock  uint8
-	FullmoveNumber uint16
-}
-
-type Position struct {
-	FEN   FEN
-	Moves []board.Move
-}
 
 func parseSquare(square string) (board.Square, error) {
 	// Convert algebraic square notation into a Square index.
@@ -120,25 +101,25 @@ func parseUCIMoves(args []string) ([]board.Move, error) {
 	return moves, nil
 }
 
-func parseStartPos(args []string) (Position, error) {
+func parseStartPos(args []string) (position.Position, error) {
 	fen := startPosFEN
 	if len(args) == 0 {
-		return Position{
+		return position.Position{
 			FEN: fen,
 		}, nil
 	}
 	subcommand := args[0]
 	if subcommand != "moves" {
-		return Position{}, fmt.Errorf("parseStartPos: invalid subcommand")
+		return position.Position{}, fmt.Errorf("parseStartPos: invalid subcommand")
 	}
 	args = args[1:]
 
 	moves, err := parseUCIMoves(args)
 	if err != nil {
-		return Position{}, fmt.Errorf("parseStartPos: %w", err)
+		return position.Position{}, fmt.Errorf("parseStartPos: %w", err)
 	}
 
-	return Position{
+	return position.Position{
 		FEN:   fen,
 		Moves: moves,
 	}, nil
@@ -156,24 +137,24 @@ func parseColor(color string) (board.SideColor, error) {
 	}
 }
 
-func parseCastlingRights(castling string) (CastlingRights, error) {
+func parseCastlingRights(castling string) ([4]bool, error) {
 	if castling == "-" {
-		return CastlingRights{}, nil
+		return [4]bool{}, nil
 	}
 
-	var rights CastlingRights
+	var rights [4]bool
 	for _, el := range castling {
 		switch el {
 		case 'K':
-			rights.WhiteKingside = true
+			rights[position.WhiteKingside] = true
 		case 'Q':
-			rights.WhiteQueenside = true
+			rights[position.WhiteQueenside] = true
 		case 'k':
-			rights.BlackKingside = true
+			rights[position.BlackKingside] = true
 		case 'q':
-			rights.BlackQueenside = true
+			rights[position.BlackQueenside] = true
 		default:
-			return CastlingRights{}, fmt.Errorf("parseCastlingRights: invalid symbol")
+			return [4]bool{}, fmt.Errorf("parseCastlingRights: invalid symbol")
 		}
 	}
 	return rights, nil
@@ -191,72 +172,72 @@ func parseEnPassant(input string) (*board.Square, error) {
 	return &square, nil
 }
 
-func parseFEN(fen []string) (FEN, error) {
-	var output FEN
+func parseFEN(fen []string) (position.FEN, error) {
+	var output position.FEN
 	output.PiecePlacement = fen[0]
 
 	color, err := parseColor(fen[1])
 	if err != nil {
-		return FEN{}, fmt.Errorf("parseFEN: %w", err)
+		return position.FEN{}, fmt.Errorf("parseFEN: %w", err)
 	}
 	output.ActiveColor = color
 
 	castling, err := parseCastlingRights(fen[2])
 	if err != nil {
-		return FEN{}, fmt.Errorf("parseFEN: %w", err)
+		return position.FEN{}, fmt.Errorf("parseFEN: %w", err)
 	}
 	output.Castling = castling
 
 	enPassantSquare, err := parseEnPassant(fen[3])
 	if err != nil {
-		return FEN{}, fmt.Errorf("parseFEN: %w", err)
+		return position.FEN{}, fmt.Errorf("parseFEN: %w", err)
 	}
 	output.EnPassant = enPassantSquare
 
 	halfmove, err := strconv.Atoi(fen[4])
 	if err != nil {
-		return FEN{}, fmt.Errorf("parseFEN: %w", err)
+		return position.FEN{}, fmt.Errorf("parseFEN: %w", err)
 	}
 	if halfmove < 0 {
-		return FEN{}, fmt.Errorf("parseFEN: invalid halfmove value: %v", halfmove)
+		return position.FEN{}, fmt.Errorf("parseFEN: invalid halfmove value: %v", halfmove)
 	}
 	output.HalfmoveClock = uint8(halfmove)
 
 	fullmove, err := strconv.Atoi(fen[5])
 	if err != nil {
-		return FEN{}, fmt.Errorf("parseFEN: %w", err)
+		return position.FEN{}, fmt.Errorf("parseFEN: %w", err)
 	}
-	if fullmove < 0 {
-		return FEN{}, fmt.Errorf("parseFEN: invalid fullmove value: %v", fullmove)
+	if fullmove < 0 { 
+		return position.FEN{}, fmt.Errorf("parseFEN: invalid fullmove value: %v", fullmove)
 	}
 	output.FullmoveNumber = uint16(fullmove)
 
 	return output, nil
 }
 
-func parseFenSubcommand(args []string) (Position, error) {
+func parseFenSubcommand(args []string) (position.Position, error) {
 	if len(args) < 6 {
-		return Position{}, fmt.Errorf("parseFenSubcommand: invalid amount of arguments passed")
+		return position.Position{}, fmt.Errorf("parseFenSubcommand: invalid amount of arguments passed")
 	}
 	fen, err := parseFEN(args[:6])
 	if err != nil {
-		return Position{}, fmt.Errorf("parseFenSubcommand: %w", err)
+		return position.Position{}, fmt.Errorf("parseFenSubcommand: %w", err)
 	}
 	var moves []board.Move
 	if len(args) > 6 {
 		args = args[6:]
 		subcommand := args[0]
 		if subcommand != "moves" {
-			return Position{}, fmt.Errorf("parseFenSubcommand: invalid subcommand")
+			return position.Position{}, fmt.Errorf("parseFenSubcommand: invalid subcommand")
 		}
 		args = args[1:]
 		var err error
 		moves, err = parseUCIMoves(args)
 		if err != nil {
-			return Position{}, fmt.Errorf("parseFenSubcommand: %w", err)
+			return position.Position{}, fmt.Errorf("parseFenSubcommand: %w", err)
 		}
 	}
-	return Position{
+	return position.Position{
 		FEN:   fen,
 		Moves: moves,
 	}, nil

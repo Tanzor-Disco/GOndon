@@ -5,7 +5,7 @@ import (
 
 	"github.com/tanzor-disco/gondon/chess/engine/movegen"
 	"github.com/tanzor-disco/gondon/chess/engine/search"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 type Engine struct {

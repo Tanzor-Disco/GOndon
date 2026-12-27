@@ -7,7 +7,7 @@ import (
 	"github.com/tanzor-disco/gondon/uci/input/parser"
 	"github.com/tanzor-disco/gondon/uci/output/commands"
 	"github.com/tanzor-disco/gondon/uci/output/writer"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 
 	"fmt"
 )

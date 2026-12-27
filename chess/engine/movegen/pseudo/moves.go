@@ -8,7 +8,7 @@ import (
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/king"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/pawn"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/pseudo/utils"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 func getPseudoLegalFromCandidate(

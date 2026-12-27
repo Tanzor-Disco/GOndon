@@ -3,7 +3,7 @@ package material
 import (
 	"github.com/tanzor-disco/gondon/chess/board"
 	"github.com/tanzor-disco/gondon/utils/constants/piecevalues"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 func evaluatePiece(piece board.PieceType, pieceBitBoard board.BitBoard) int {

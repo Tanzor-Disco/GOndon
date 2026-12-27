@@ -3,7 +3,7 @@ package movegen
 import (
 	"fmt"
 	"github.com/tanzor-disco/gondon/chess/board"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 func (g *MoveGenerator) GenerateEnemyAttacksMaskFromPosition(position *positionmodel.Position) (board.BitBoard, error) {

@@ -10,7 +10,7 @@ import (
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/pawn"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/queen"
 	"github.com/tanzor-disco/gondon/chess/engine/movegen/attacks/rook"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 type AttacksGenerator struct {

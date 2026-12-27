@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/builder"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 
 	"github.com/tanzor-disco/gondon/uci/input/parser"
 )

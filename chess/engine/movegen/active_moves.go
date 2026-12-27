@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/tanzor-disco/gondon/chess/board"
-	positionmodel "github.com/tanzor-disco/gondon/utils/models/position"
+	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 )
 
 func isCapture(position *positionmodel.Position, move board.Move) bool {
