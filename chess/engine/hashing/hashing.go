@@ -124,7 +124,7 @@ func (h *PositionHasher) processCastlingRights(
 	return hash
 }
 
-func (h *PositionHasher) GetPositionHash(position *builderposition.Position) PositionHash{
+func (h *PositionHasher) GetPositionHash(position *builderposition.Position) PositionHash {
 	// TODO: remove unnecessary allocs
 	var hash uint64
 

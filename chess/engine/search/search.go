@@ -10,7 +10,7 @@ import (
 
 const (
 	checkmatedEvaluation = -30000
-	stalemateEvaluation  = 0
+	drawEvaluation       = 0
 )
 
 type SearchResult struct {
@@ -32,8 +32,8 @@ func (h *searchHandler) gotCheckmated(position *positionmodel.Position) (bool, e
 	if err != nil {
 		return false, fmt.Errorf("gotCheckmated: %w", err)
 	}
-	kingInCheck := position.Board.Sides[position.ActiveColor].Pieces[board.King]&enemyAttacks != 0
-	return kingInCheck, nil
+	kingGotCheckmated := position.Board.Sides[position.ActiveColor].Pieces[board.King]&enemyAttacks != 0
+	return kingGotCheckmated, nil
 }
 
 func (h *searchHandler) checkCheckmateAndStalemate(
@@ -52,7 +52,15 @@ func (h *searchHandler) checkCheckmateAndStalemate(
 		return checkmatedEvaluation, true, nil
 	}
 
-	return stalemateEvaluation, true, nil
+	return drawEvaluation, true, nil
+}
+
+func (h *searchHandler) gotThreeMoveDraw(position *positionmodel.Position) bool {
+	amount := h.gamePositions.GetPositionOccurenceAmount(position)
+	if amount+1 == 3 {
+		return true
+	}
+	return false
 }
 
 func (h *searchHandler) processPositionMoves(
@@ -116,6 +124,10 @@ func (h *searchHandler) getPositionEvaluation(
 
 		result := newSearchResult(resultEval, moves)
 		return result, nil
+	}
+
+	if h.gotThreeMoveDraw(position) {
+		return newSearchResult(drawEvaluation, moves), nil
 	}
 
 	best, err := h.processPositionMoves(position, depth, alpha, beta, moves)
