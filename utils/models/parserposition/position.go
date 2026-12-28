@@ -1,14 +1,15 @@
 package parserposition
 
-import(
+import (
 	"github.com/tanzor-disco/gondon/chess/board"
 )
 
 type CastlingRightsType uint8
-const(
-	WhiteKingside  uint8 = iota
-	WhiteQueenside 
-	BlackKingside  
+
+const (
+	WhiteKingside uint8 = iota
+	WhiteQueenside
+	BlackKingside
 	BlackQueenside
 )
 
@@ -25,4 +26,3 @@ type Position struct {
 	FEN   FEN
 	Moves []board.Move
 }
-

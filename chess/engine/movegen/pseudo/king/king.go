@@ -8,6 +8,7 @@ import (
 	positionmodel "github.com/tanzor-disco/gondon/utils/models/builderposition"
 	parserposition "github.com/tanzor-disco/gondon/utils/models/parserposition"
 )
+
 const (
 	whiteKingsideKingPath   board.BitBoard = 0b111 << board.E1
 	whiteKingsideEmptyPath  board.BitBoard = 0b11 << board.F1

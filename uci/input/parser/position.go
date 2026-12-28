@@ -207,7 +207,7 @@ func parseFEN(fen []string) (position.FEN, error) {
 	if err != nil {
 		return position.FEN{}, fmt.Errorf("parseFEN: %w", err)
 	}
-	if fullmove < 0 { 
+	if fullmove < 0 {
 		return position.FEN{}, fmt.Errorf("parseFEN: invalid fullmove value: %v", fullmove)
 	}
 	output.FullmoveNumber = uint16(fullmove)
